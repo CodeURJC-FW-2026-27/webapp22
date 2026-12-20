@@ -389,5 +389,65 @@
                 "rating": 5
             }
         ]
+    },
+    {
+        "album_title": "BBO (Vinilo de demostración)",
+        "artist": "Hoke & Louis Amoeba",
+        "record_price": 89.99,
+        "cover_image": "vinyl-BBO.png",
+        "description": "Álbum colaborativo de Hoke y Louis Amoeba publicado el 15 de septiembre de 2022. Esta edición incluye 11 pistas de hip-hop y rap con una producción cuidada que consolidó el proyecto como uno de los lanzamientos clave del género.",
+        "release_date": "2022-09-15",
+        "format": "vinyl",
+        "reviews": []
+    },
+    {
+        "album_title": "Efugio (Vinilo de demostración)",
+        "artist": "Jaloner & Dabeunotres",
+        "record_price": 32.99,
+        "cover_image": "vinyl-Efugio.png",
+        "description": "Proyecto colaborativo de Jaloner y Dabeunotres publicado en 2022. Reúne siete pistas de rap y hip-hop en una edición breve y directa centrada en la lírica y la química de ambos artistas.",
+        "release_date": "2022-01-01",
+        "format": "vinyl",
+        "reviews": []
+    },
+    {
+        "album_title": "La Madrugá (Vinilo de demostración)",
+        "artist": "Delaossa",
+        "record_price": 67.99,
+        "cover_image": "vinyl-La_Madrugá.png",
+        "description": "Álbum de estudio de Delaossa publicado el 20 de marzo de 2025. Compuesto por 17 pistas, el proyecto combina rap introspectivo con sonidos orgánicos y una producción muy cuidada que refleja la madurez artística del rapero malagueño.",
+        "release_date": "2025-03-20",
+        "format": "vinyl",
+        "reviews": []
+    },
+    {
+        "album_title": "Meds (Vinilo de demostración)",
+        "artist": "Placebo",
+        "record_price": 12.99,
+        "cover_image": "vinyl-Meds.png",
+        "description": "Quinto álbum de estudio de Placebo, publicado el 13 de marzo de 2006. Esta edición estándar contiene 13 pistas y destaca por un sonido más crudo y directo dentro del rock alternativo de la banda.",
+        "release_date": "2006-03-13",
+        "format": "vinyl",
+        "reviews": []
+    },
+    {
+        "album_title": "Moonlight922 (Vinilo de demostración)",
+        "artist": "Cruz Cafuné",
+        "record_price": 78.99,
+        "cover_image": "vinyl-Moonlight922.png",
+        "description": "Segundo álbum de estudio de Cruz Cafuné, publicado el 10 de enero de 2020. Incluye 13 pistas de rap y R&B con una atmósfera nocturna y muy cuidada.",
+        "release_date": "2020-01-10",
+        "format": "vinyl",
+        "reviews": []
+    },
+    {
+        "album_title": "P.E.K.E. (Vinilo de demostración)",
+        "artist": "Ill Pekeño",
+        "record_price": 69.99,
+        "cover_image": "vinyl-P.E.K.E..png",
+        "description": "Álbum de Ill Pekeño publicado el 31 de mayo de 2024. Su título completo es P.E.K.E. (Poca Estatura Korazón Enorme) y la edición incluye nueve pistas de hip-hop y rap.",
+        "release_date": "2024-05-31",
+        "format": "vinyl",
+        "reviews": []
     }
 ]
