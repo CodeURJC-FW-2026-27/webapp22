@@ -12,6 +12,7 @@ import { UPLOADS_FOLDER } from './uploads.js';
 const app = express();
 
 app.use(express.static('./public'));
+app.use('/bootstrap', express.static('./node_modules/bootstrap/dist'));
 app.use('/uploads', express.static(UPLOADS_FOLDER));
 
 app.set('view engine', 'html');
