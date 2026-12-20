@@ -28,11 +28,28 @@
                 <div class="col-auto text-center">
                     <!-- Jump to the top anchor without sending a form. -->
                     <a class="back-to-top-btn btn btn-outline-light rounded-pill px-4 py-2" href="#top">
-                        <i aria-hidden="true" class="fas fa-chevron-up me-2">
-                        </i>
+                        <span aria-hidden="true">↑</span>
                         Volver arriba
                     </a>
                 </div>
             </div>
         </div>
     </footer>
+
+    <!-- One Bootstrap dialog for errors and album deletion. -->
+    <div class="modal fade" id="dialog" tabindex="-1" aria-labelledby="dialog-title">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-dark">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="dialog-title"></h2>
+                </div>
+                <div class="modal-body" id="message"></div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-bs-dismiss="modal" id="close-dialog">Cerrar</button>
+                    <button class="btn btn-danger" type="button" id="confirm-delete" hidden>Borrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="/js/common.js"></script>
