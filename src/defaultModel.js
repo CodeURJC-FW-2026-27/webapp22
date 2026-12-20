@@ -1,10 +1,9 @@
 import { albumFormats } from './formats.js';
 
-// Build a catalogue URL that preserves search filters and the requested page.
-export function catalogueUrl(title, format, page = 1) {
+// Build a catalogue URL that preserves search filters.
+export function catalogueUrl(title, format) {
     return '/?title=' + encodeURIComponent(title)
-        + '&format=' + encodeURIComponent(format)
-        + '&page=' + page;
+        + '&format=' + encodeURIComponent(format);
 }
 
 // Prepare shared header data for every request before rendering a view.

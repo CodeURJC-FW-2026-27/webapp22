@@ -2,7 +2,6 @@ import { albumFormats } from './formats.js';
 import express from 'express';
 import { countAlbums, getAlbumsPage, getAlbum, createAlbumFilter, addAlbum, updateAlbum, deleteAlbum, addReview, updateReview, deleteReview } from './albums.js';
 
-import { catalogueUrl } from './defaultModel.js';
 import { albumRules, dateRules, validateAlbumFields, validateReviewFields } from './validation.js';
 
 import { receiveCover, coverExtension, saveCover, removeCover, handleCoverError } from './uploads.js';
@@ -42,51 +41,30 @@ router.get('/confirmacion', (req, res) => {
     res.render('confirmation', confirmationData);
 });
 
-// List albums with combined filters and six results per page.
-router.get('/', async (req, res) => {
-    // Maximum number of albums shown on each catalogue page.
-    const pageSize = 6;
-    const title = res.locals.searchTitle;
-    const format = res.locals.selectedFormat;
-    const filter = createAlbumFilter(title, format);
-    const totalAlbums = await countAlbums(filter);
-    // Keep page 1 valid even when there are no matching albums.
-    const totalPages = Math.max(1, Math.ceil(totalAlbums / pageSize));
-    let currentPage = 1;
+// Render the full page once, then send only the next cards.
+router.get('/', showCatalogue);
+router.get('/catalogue', showCatalogue);
 
-    // Accept positive integer pages and clamp them to the last available page.
-    if (typeof req.query.page === 'string') {
-        const requestedPage = Number(req.query.page);
-        if (Number.isSafeInteger(requestedPage) && requestedPage > 0) {
-            currentPage = Math.min(requestedPage, totalPages);
+async function showCatalogue(req, res) {
+    const pageSize = 6;
+    const filter = createAlbumFilter(res.locals.searchTitle, res.locals.selectedFormat);
+    // Only the AJAX route accepts a page number.
+    let page = 1;
+    if (req.path === '/catalogue') {
+        page = Number(req.query.page);
+        if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(page * pageSize)) {
+            return res.status(400).send('Página no válida.');
         }
     }
+    const albums = await getAlbumsPage(page, pageSize, filter);
+    for (const album of albums) prepareAlbumDisplay(album);
 
-    const albums = await getAlbumsPage(currentPage, pageSize, filter);
-    for (const album of albums) {
-        prepareAlbumDisplay(album);
+    if (req.path === '/catalogue') {
+        return res.render('album-cards', { albums });
     }
-
-    // Prepare page links and the active-page flag for Mustache.
-    const pages = [];
-    for (let number = 1; number <= totalPages; number++) {
-        pages.push({
-            number: number,
-            url: catalogueUrl(title, format, number),
-            isCurrent: number === currentPage
-        });
-    }
-
-    res.render('index', {
-        albums: albums,
-        pages: pages,
-        showPagination: totalPages > 1,
-        hasPrevious: currentPage > 1,
-        previousUrl: catalogueUrl(title, format, currentPage - 1),
-        hasNext: currentPage < totalPages,
-        nextUrl: catalogueUrl(title, format, currentPage + 1)
-    });
-});
+    const total = await countAlbums(filter);
+    res.render('index', { albums, total });
+}
 
 // Redirect the old static detail address to the catalogue.
 router.get('/detail', (req, res) => {

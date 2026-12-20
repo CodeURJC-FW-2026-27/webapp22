@@ -9,35 +9,16 @@
         <div class="container py-5">
             <div class="row mb-5">
                 <div class="col-12 text-center">
-                    <h1 class="page-title">Nuestros discos de vinilo</h1>
+                    <h1 class="page-title">Nuestros álbumes</h1>
                     <p class="page-subtitle">Descubre nuestros álbumes destacados</p>
                 </div>
             </div>
             <div class="d-flex justify-content-end mb-4">
-                <a class="button" href="/new-element">Crear nuevo elemento</a>
+                <a class="button" href="/new-element">Añadir álbum</a>
             </div>
             <div class="row" id="album-list">
                 <!-- Render one card for each album on the current page. -->
-                {{#albums}}
-                <div class="col-lg-4 col-md-6 col-12 mb-4">
-                    <article class="album-card">
-                        <div class="cover-frame">
-                            <img alt="Portada de {{album_title}}" src="{{coverUrl}}">
-                            <div class="cover-overlay">
-                                <a aria-label="Ver detalles: {{album_title}}" class="button" href="/albums/{{_id}}">Ver
-                                    detalles</a>
-                            </div>
-                        </div>
-                        <div class="album-info">
-                            <h3 class="album-title">
-                                <a href="/albums/{{_id}}">{{album_title}}</a>
-                            </h3>
-                            <div class="album-meta">{{artist}}</div>
-                            <div class="price">€{{displayPrice}}</div>
-                        </div>
-                    </article>
-                </div>
-                {{/albums}}
+                {{>album-cards}}
                 <!-- Show this message when the filtered list is empty. -->
                 {{^albums}}
                 <div class="col-12">
@@ -45,51 +26,13 @@
                 </div>
                 {{/albums}}
             </div>
-            <!-- Show page controls only when more than one page exists. -->
-            {{#showPagination}}
-            <nav aria-label="Páginas del catálogo">
-                <ul class="pagination justify-content-center flex-wrap">
-                    <!-- Enable the previous link only when a previous page exists. -->
-                    {{#hasPrevious}}
-                    <li class="page-item">
-                        <a class="page-link" href="{{previousUrl}}">Anterior</a>
-                    </li>
-                    {{/hasPrevious}}
-                    {{^hasPrevious}}
-                    <li class="page-item disabled">
-                        <span class="page-link">Anterior</span>
-                    </li>
-                    {{/hasPrevious}}
-                    <!-- Mark the current page and link the other pages with the same filters. -->
-                    {{#pages}}
-                    {{#isCurrent}}
-                    <li class="page-item active" aria-current="page">
-                        <span class="page-link">{{number}}</span>
-                    </li>
-                    {{/isCurrent}}
-                    {{^isCurrent}}
-                    <li class="page-item">
-                        <a class="page-link" href="{{url}}">{{number}}</a>
-                    </li>
-                    {{/isCurrent}}
-                    {{/pages}}
-                    <!-- Enable the next link only when a next page exists. -->
-                    {{#hasNext}}
-                    <li class="page-item">
-                        <a class="page-link" href="{{nextUrl}}">Siguiente</a>
-                    </li>
-                    {{/hasNext}}
-                    {{^hasNext}}
-                    <li class="page-item disabled">
-                        <span class="page-link">Siguiente</span>
-                    </li>
-                    {{/hasNext}}
-                </ul>
-            </nav>
-            {{/showPagination}}
+            <div class="text-center" id="more" data-total="{{total}}">
+                <span class="spinner-border" role="status" hidden><span class="visually-hidden">Cargando</span></span>
+                <button class="button" type="button" hidden>Reintentar</button>
+            </div>
         </div>
     </main>
     {{>footer}}
+    <script src="/js/catalogue.js"></script>
 </body>
-
 </html>
