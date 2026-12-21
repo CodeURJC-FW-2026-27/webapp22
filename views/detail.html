@@ -25,7 +25,7 @@
                         <p class="release-date">Fecha de lanzamiento: {{displayReleaseDate}}</p>
                         <!-- Album deletion uses POST; editing opens the populated form. -->
                         <div class="album-actions">
-                            <form action="/albums/{{_id}}/delete" method="post" class="m-0">
+                            <form id="delete-album" action="/albums/{{_id}}/delete" method="post" class="m-0">
                                 <button class="button" type="submit">Borrar</button>
                             </form>
                             <a class="button" href="/albums/{{_id}}/edit">Editar</a>

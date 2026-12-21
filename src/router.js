@@ -3,7 +3,7 @@ import express from 'express';
 import * as albums from './albums.js';
 import * as views from './viewModels.js';
 import { readText } from '../public/js/rules.js';
-import { getAlbum, deleteAlbum, deleteReview } from './albums.js';
+import { getAlbum, deleteReview } from './albums.js';
 
 import { validateAlbum, validateReview } from './validation.js';
 import { dateRules } from '../public/js/rules.js';
@@ -193,24 +193,13 @@ function showMissingReview(res, albumId) {
     });
 }
 
-// Remove the album and its embedded reviews, then remove its cover.
 router.post('/albums/:id/delete', async (req, res) => {
-    const album = await deleteAlbum(req.params.id);
-    if (!album) return showMissingAlbum(res);
-
-    const messages = ['El álbum y sus reseñas se han eliminado correctamente.'];
-    try {
-        await removeCover(album.cover_image);
-    } catch (error) {
-        console.error(error);
-        messages.push('No se pudo eliminar el archivo de la portada.');
+    const album = await albums.deleteAlbum(req.params.id);
+    if (!album) {
+        return missingAlbum(res);
     }
-    return redirectToConfirmation(res, {
-        pageTitle: 'Álbum eliminado',
-        messages: messages,
-        returnUrl: '/',
-        returnLabel: 'Volver al catálogo'
-    });
+    await removeCover(album.cover_image);
+    res.status(204).send();
 });
 
 router.get('/new-element', (req, res) => {
