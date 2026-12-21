@@ -218,3 +218,63 @@ npm run watch
 3. [views/index.html](https://github.com/CodeURJC-FW-2026-27/webapp22/blob/main/views/index.html)
 4. [src/seed.js](https://github.com/CodeURJC-FW-2026-27/webapp22/blob/main/src/seed.js)
 5. [views/detail.html](https://github.com/CodeURJC-FW-2026-27/webapp22/blob/main/views/detail.html)
+
+## Práctica 3
+
+### Instrucciones de ejecución
+
+#### Requisitos previos
+
+- Node.js 22.x y npm.
+- MongoDB Server 6.0 o posterior.
+- Git para clonar el repositorio.
+
+#### Descargar el código
+
+```bash
+git clone https://github.com/CodeURJC-FW-2026-27/webapp22.git
+cd webapp22
+```
+
+#### Instalar dependencias y configurar
+
+Desde la carpeta del proyecto, instala las dependencias:
+
+```bash
+npm install
+```
+
+#### Iniciar MongoDB
+
+Antes de arrancar la aplicación, asegúrate de que el servidor de MongoDB está en ejecución en `mongodb://127.0.0.1:27017`. Puedes iniciarlo y abrir la conexión de esta forma:
+
+- **Como servicio en Windows (terminal como Administrador):**
+  ```powershell
+  net start MongoDB
+  ```
+
+#### Ejecutar la aplicación
+
+Inicia el servidor con:
+
+```bash
+npm start
+```
+
+Abre [http://localhost:3000](http://localhost:3000) en el navegador. Para desarrollo con reinicio automático:
+
+```bash
+npm run watch
+```
+
+### Descripción de ficheros
+
+### Vídeo demostrativo
+
+### Participación de miembros
+
+#### David Esteban Bernardo
+
+#### Cristóbal Justo Rustarazo
+
+
