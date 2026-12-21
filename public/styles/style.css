@@ -6,7 +6,6 @@
     padding: 1rem 0;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
 .header-row {
@@ -26,22 +25,16 @@
 }
 
 /*
- * THE DECORATIVE RECORD ROTATES ON HOVER.
+ * THE RECORD LABEL SITS IN THE MIDDLE OF THE DISC.
  */
 .record-logo {
     width: 60px;
     height: 60px;
-    flex-shrink: 0;
     position: relative;
     border-radius: 50%;
     overflow: hidden;
-    background: repeating-radial-gradient(circle, #292929 0 2px, #171717 3px 4px);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-    transition: transform 0.3s ease;
-}
-
-.record-logo:hover {
-    transform: rotate(360deg);
+    background: #171717;
+    border: 4px double #505050;
 }
 
 .record-middle {
@@ -51,7 +44,7 @@
     width: 100%;
     height: 8px;
     background: rgba(255, 255, 255, 0.35);
-    transform: translateY(-50%);
+    margin-top: -4px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -87,7 +80,7 @@
  * 2. NAVIGATION
  */
 .site-nav ul {
-    list-style: none;
+    list-style-type: none;
     margin: 0;
     padding: 0;
     display: flex;
@@ -103,7 +96,6 @@
     font-size: 1.1rem;
     padding: 0.5rem 1rem;
     border-radius: 25px;
-    transition: all 0.3s ease;
     text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
     background: transparent;
     border: 0;
@@ -112,16 +104,14 @@
 .nav-link:hover {
     background: rgba(255, 255, 255, 0.2);
     color: #FFE066;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 }
 
 /*
  * 3. CATALOGUE AND SHARED BUTTONS
  */
 .page-background {
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-    min-height: 100vh;
+    background: #e9eef5;
+    min-height: 600px;
 }
 
 .page-title {
@@ -134,30 +124,23 @@
 
 .page-subtitle {
     font-size: 1.2rem;
-    color: #7f8c8d;
+    color: #52616a;
     margin-bottom: 0;
 }
 
 .album-card {
     background: #ffffff;
     border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
     overflow: hidden;
-    transition: all 0.3s ease;
-    min-height: 500px;
+    min-height: 475px;
     display: flex;
     flex-direction: column;
     position: relative;
     margin-bottom: 2rem;
 }
 
-.album-card:hover {
-    transform: translateY(-10px) scale(1.02);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-}
-
 /*
- * KEEP THIS WRAPPER: IT CLIPS THE ZOOM AND POSITIONS THE OVERLAY.
+ * POSITION THE DETAIL LINK OVER THE COVER.
  */
 .cover-frame {
     position: relative;
@@ -170,12 +153,6 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
-    object-position: center;
-    transition: transform 0.3s ease;
-}
-
-.album-card:hover .cover-frame img {
-    transform: scale(1.1);
 }
 
 .cover-overlay {
@@ -189,7 +166,6 @@
     justify-content: center;
     align-items: center;
     opacity: 0;
-    transition: opacity 0.3s ease;
 }
 
 .album-card:hover .cover-overlay,
@@ -202,7 +178,7 @@
  */
 .button {
     background: #ff6b6b;
-    color: white;
+    color: #261b24;
     border: none;
     padding: 12px 24px;
     border-radius: 25px;
@@ -214,13 +190,11 @@
 }
 
 .button:hover {
-    background: #ff5252;
-    transform: scale(1.05);
+    background: #ff8989;
 }
 
 .album-info {
     padding: 1.5rem;
-    flex-grow: 1;
     display: flex;
     flex-direction: column;
 }
@@ -247,7 +221,7 @@
  */
 .album-meta {
     font-size: 0.9rem;
-    color: #7f8c8d;
+    color: #52616a;
     text-align: center;
     margin-bottom: 0.5rem;
     font-style: italic;
@@ -256,7 +230,7 @@
 .price {
     font-size: 1.8rem;
     font-weight: bold;
-    color: #27ae60;
+    color: #167043;
     text-align: center;
     margin: 1rem 0;
 }
@@ -265,22 +239,22 @@
  * 4. ALBUM FORM
  */
 /*
- * THE OUTER PANEL DRAWS THE GRADIENT BORDER; THE FORM IS ITS INNER SURFACE.
+ * THE TWO PANELS SEPARATE THE BORDER FROM THE FORM.
  */
 .form-panel {
     display: flex;
     justify-content: center;
     border-radius: 15px;
-    background: linear-gradient(135deg, #4ECDC4 0%, #FF6B6B 100%);
+    background: #4ecdc4;
     padding: 5px;
     width: 100%;
-    max-width: 420px;
+    max-width: 720px;
     margin: 0 auto;
 }
 
 .form-surface {
     border-radius: 15px;
-    background: linear-gradient(135deg, #e9ecf0 0%, #b5c1d5 100%);
+    background: #edf2f7;
     padding: 30px;
     width: 100%;
 }
@@ -292,7 +266,6 @@
     background: #263238;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
 }
 
 .schedule-title {
@@ -310,7 +283,6 @@
 .back-to-top-btn {
     font-weight: 600;
     text-decoration: none;
-    transition: all 0.3s ease;
     text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
     border: 2px solid rgba(255, 255, 255, 0.3);
 }
@@ -318,8 +290,6 @@
 .back-to-top-btn:hover {
     background: rgba(255, 255, 255, 0.3);
     color: #FFE066;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
     border-color: rgba(255, 255, 255, 0.5);
 }
 
@@ -362,12 +332,12 @@
     border-radius: 20px;
     display: flex;
     justify-content: center;
-    align-items: start;
+    align-items: flex-start;
 }
 
 .release-date {
     text-align: center;
-    color: #7f8c8d;
+    color: #52616a;
     font-size: 0.9rem;
 }
 
@@ -392,15 +362,10 @@
 .review-item th,
 .review-item td {
     padding: 0.5em;
-    vertical-align: top;
 }
 
 .review-item th {
     white-space: nowrap;
-}
-
-.review-item td {
-    word-break: break-word;
 }
 
 .review-actions {
@@ -409,11 +374,11 @@
 }
 
 /*
- * 7. FORMAT FILTER: STATIC CONTROLS UNTIL PHASE 2.
+ * 7. SEARCH AND FORMAT FILTERS
  */
 .header-tools {
     display: flex;
-    align-items: end;
+    align-items: flex-end;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 1rem;
@@ -465,21 +430,48 @@
     .cover-overlay {
         opacity: 1;
         background: transparent;
-        align-items: end;
+        align-items: flex-end;
         padding: 0.5rem;
     }
 }
 
+/* 9. DIALOGS, FILES AND FEEDBACK */
+
 /* Keep hidden forms and spinners out of the layout, even inside flex panels. */
-[hidden] { display: none !important; }
-#message { white-space: pre-line; }
-#drop-area { border: 2px dashed #764ba2; border-radius: 12px; padding: 1rem; }
-#drop-area.dragging { background: #e9dafa; }
-#preview img { max-height: 180px; object-fit: contain; }
+[hidden] {
+    display: none !important;
+}
+
+#message {
+    white-space: pre-line;
+}
+
+#drop-area {
+    border: 2px dashed #764ba2;
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+#drop-area.dragging {
+    background: #e9dafa;
+}
+
+#preview img {
+    max-height: 180px;
+    object-fit: contain;
+}
+
 .no-cover {
-    display: grid;
-    place-items: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     height: 250px;
     background: #efeafa;
     color: #563578;
+}
+
+.album-details,
+.album-title,
+.album-meta {
+    overflow-wrap: anywhere;
 }
