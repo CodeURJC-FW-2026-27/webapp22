@@ -269,6 +269,43 @@ npm run watch
 
 ### Descripción de ficheros
 
+| Fichero | Responsabilidad |
+|---|---|
+| `package.json` | Define los scripts de ejecución y las dependencias de la aplicación. |
+| `src/app.js` | Configura e inicia Express, registra el middleware, sirve los recursos públicos y las portadas, conecta las rutas y carga los datos iniciales. |
+| `src/albums.js` | Gestiona MongoDB y las operaciones de consulta, paginación, creación, edición y borrado de álbumes y reseñas. |
+| `src/albumStorage.js` | Coordina la creación o edición de un álbum con el guardado de su portada y conserva la consistencia si una operación falla. |
+| `src/router.js` | Define las rutas y gestiona la carga de páginas, el catálogo, las búsquedas, las validaciones y las operaciones AJAX de álbumes y reseñas. |
+| `src/defaultModel.js` | Prepara datos comunes para las vistas, como el nombre del sitio, los filtros y la búsqueda. |
+| `src/formats.js` | Define los formatos de álbum disponibles y sus etiquetas. |
+| `src/seed.js` | Carga los álbumes de demostración en MongoDB y restaura sus portadas cuando es necesario. |
+| `src/uploads.js` | Valida y guarda las portadas subidas, gestiona los archivos de imagen y los límites de carga. |
+| `src/validation.js` | Valida los datos recibidos para álbumes y reseñas y evita títulos duplicados. |
+| `src/viewModels.js` | Convierte los datos de álbumes y reseñas en modelos preparados para las plantillas Mustache. |
+| `public/js/common.js` | Centraliza las peticiones AJAX, el estado de carga y los diálogos modales compartidos. |
+| `public/js/catalogue.js` | Implementa el scroll infinito del catálogo y la carga progresiva de nuevas tarjetas. |
+| `public/js/album.js` | Gestiona la vista previa, la eliminación y el envío AJAX del formulario de álbumes. |
+| `public/js/detail.js` | Gestiona el borrado de álbumes y reseñas y la creación o edición AJAX de reseñas. |
+| `public/js/forms.js` | Comprueba los campos, solicita títulos disponibles y envía los formularios mediante AJAX. |
+| `public/js/rules.js` | Define las reglas compartidas de validación usadas por el navegador y el servidor. |
+| `public/styles/style.css` | Contiene los estilos de las páginas y componentes de la aplicación, incluido el diseño responsive. |
+| `public/favicon.png` | Icono utilizado por el navegador en la pestaña de la aplicación. |
+| `views/index.html` | Muestra el catálogo de álbumes y carga más resultados al desplazar la página. |
+| `views/detail.html` | Muestra los datos de un álbum y sus reseñas, con acciones dinámicas para gestionarlos. |
+| `views/new-element.html` | Formulario compartido para crear y editar álbumes, con previsualización y validación de la portada. |
+| `views/review-form.html` | Formulario compartido para crear o editar reseñas sin recargar la página. |
+| `views/review.html` | Presenta una reseña existente y permite cambiarla a su modo de edición. |
+| `views/album-cards.html` | Renderiza las tarjetas parciales añadidas al catálogo durante el scroll infinito. |
+| `views/header.html` | Cabecera compartida con navegación, búsqueda y filtros por formato. |
+| `views/footer.html` | Pie compartido con horario, enlace para volver arriba y el diálogo modal común. |
+| `views/head.html` | Contiene los metadatos, el título y las hojas de estilos compartidas de todas las páginas. |
+| `views/cover.html` | Muestra la portada de un álbum o el contenido alternativo cuando no existe. |
+| `views/record-logo.html` | Representa el logotipo gráfico de vinilo reutilizado en la cabecera y el pie. |
+| `views/spinner.html` | Proporciona el indicador de carga compartido por botones y operaciones AJAX. |
+| `data/albums.json` | Contiene los álbumes y las reseñas iniciales para cargar datos de demostración. |
+| `data/images/*.png` | Portadas originales usadas para inicializar o restaurar las imágenes de demostración. |
+| `uploads/` | Almacena las portadas disponibles para la aplicación, incluidas las cargadas por los usuarios. |
+
 ### Vídeo demostrativo
 
 ### Participación de miembros
