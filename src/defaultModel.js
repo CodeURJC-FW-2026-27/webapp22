@@ -1,36 +1,28 @@
-import { albumFormats } from './formats.js';
+import { albumFormats, formatLabel } from './formats.js';
+import { readText } from '../public/js/rules.js';
 
-// Build a catalogue URL that preserves search filters.
-export function catalogueUrl(title, format) {
-    return '/?title=' + encodeURIComponent(title)
-        + '&format=' + encodeURIComponent(format);
-}
-
-// Prepare shared header data for every request before rendering a view.
+// The search form and the format links keep each other's selection.
 export function defaultModel(req, res, next) {
-    const formats = [{ value: '', label: 'Todos' }, ...albumFormats.map(format => ({ ...format }))];
-    let searchTitle = '';
-    let selectedFormat = '';
-
-    if (typeof req.query.title === 'string') {
-        searchTitle = req.query.title.trim();
-    }
-    if (typeof req.query.format === 'string') {
-        for (const format of formats) {
-            if (format.value === req.query.format) {
-                selectedFormat = format.value;
-            }
-        }
+    const title = readText(req.query.title);
+    let selected = readText(req.query.format);
+    if (!formatLabel(selected)) {
+        selected = '';
     }
 
+    const formats = [{ value: '', label: 'Todos' }, ...albumFormats];
+    const links = [];
     for (const format of formats) {
-        format.url = catalogueUrl(searchTitle, format.value);
-        format.isSelected = format.value === selectedFormat;
+        const query = new URLSearchParams({ title: title, format: format.value });
+        links.push({
+            label: format.label,
+            url: '/?' + query,
+            isSelected: format.value === selected
+        });
     }
 
     res.locals.siteName = 'MUSIX';
-    res.locals.searchTitle = searchTitle;
-    res.locals.selectedFormat = selectedFormat;
-    res.locals.formats = formats;
+    res.locals.searchTitle = title;
+    res.locals.selectedFormat = selected;
+    res.locals.formats = links;
     next();
 }

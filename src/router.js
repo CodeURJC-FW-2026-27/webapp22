@@ -2,7 +2,8 @@ import { albumFormats } from './formats.js';
 import express from 'express';
 import { countAlbums, getAlbumsPage, getAlbum, createAlbumFilter, addAlbum, updateAlbum, deleteAlbum, addReview, updateReview, deleteReview } from './albums.js';
 
-import { albumRules, dateRules, validateAlbumFields, validateReviewFields } from './validation.js';
+import { validateAlbum, validateReview } from './validation.js';
+import { albumRules, dateRules } from '../public/js/rules.js';
 
 import { receiveCover, coverExtension, saveCover, removeCover, handleCoverError } from './uploads.js';
 import { redirectToError, getLastError } from './errors.js';
@@ -151,7 +152,7 @@ async function saveReview(req, res) {
     if (reviewId && !album.reviews.some(item => String(item._id) === reviewId)) {
         return showMissingReview(res, req.params.id);
     }
-    const { review, errors } = validateReviewFields(req.body, album.reviews, reviewId);
+    const { review, errors } = validateReview(req.body || {}, album.reviews, reviewId);
     if (errors.length > 0) return showReviewErrors(req, res, errors);
 
     const saved = reviewId
@@ -255,7 +256,7 @@ async function saveAlbum(req, res) {
     // Keep the previous cover name for conflict detection and later cleanup.
     const previousAlbum = isEditing ? await getAlbum(req.params.id) : null;
     if (isEditing && !previousAlbum) return showMissingAlbum(res);
-    const { album, errors } = await validateAlbumFields(req.body, isEditing ? req.params.id : '');
+    const { album, errors } = await validateAlbum(req.body || {}, isEditing ? req.params.id : '');
     const extension = coverExtension(req.file);
     if (!req.file && !isEditing) {
         errors.push('La portada es obligatoria.');
