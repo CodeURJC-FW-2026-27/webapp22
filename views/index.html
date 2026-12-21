@@ -26,13 +26,16 @@
                 </div>
                 {{/albums}}
             </div>
-            <div class="text-center" id="more" data-total="{{total}}">
-                <span class="spinner-border" role="status" hidden><span class="visually-hidden">Cargando</span></span>
-                <button class="button" type="button" hidden>Reintentar</button>
+            <div class="text-center" id="more">
+                <input type="hidden" id="total" value="{{total}}">
+                <span id="loading" class="spinner-border" role="status" hidden>
+                    <span class="visually-hidden">Cargando</span>
+                </span>
+                <button class="button" type="button" id="retry" hidden>Reintentar</button>
             </div>
         </div>
     </main>
     {{>footer}}
-    <script src="/js/catalogue.js"></script>
+    <script type="module" src="/js/catalogue.js"></script>
 </body>
 </html>

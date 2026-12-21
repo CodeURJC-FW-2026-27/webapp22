@@ -5,11 +5,7 @@
                 <div class="col-auto mb-3 mb-md-0">
                     <!-- Reuse the CSS record logo and the shared site name. -->
                     <div class="brand">
-                        <div aria-hidden="true" class="record-logo">
-                            <div class="record-middle">
-                                <div class="record-label"></div>
-                            </div>
-                        </div>
+                        {{>record-logo}}
                         <div>
                             <p class="brand-name h4 mb-1">{{siteName}}</p>
                             <p class="brand-tagline small mb-0">Tu tienda de discos favorita</p>
@@ -45,11 +41,13 @@
                 </div>
                 <div class="modal-body" id="message"></div>
                 <div class="modal-footer">
-                    <button class="btn btn-secondary" type="button" data-bs-dismiss="modal" id="close-dialog">Cerrar</button>
-                    <button class="btn btn-danger" type="button" id="confirm-delete" hidden>Borrar</button>
+                    <button class="btn btn-secondary" type="button" data-bs-dismiss="modal"
+                        id="close-dialog">Cerrar</button>
+                    <button class="btn btn-danger" type="button" id="confirm-delete" hidden>
+                        Borrar {{>spinner}}
+                    </button>
                 </div>
             </div>
         </div>
     </div>
     <script src="/bootstrap/js/bootstrap.bundle.js"></script>
-    <script src="/js/common.js"></script>
