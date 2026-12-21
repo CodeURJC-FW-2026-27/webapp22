@@ -7,6 +7,7 @@ const albums = database.collection('albums');
 export async function initializeAlbums(demoAlbums) {
     // The index also protects against two simultaneous submissions.
     await albums.createIndex({ album_title: 1 }, { unique: true });
+    // [P3-01] Insert all 18 demo albums only when the collection is empty.
     if (await albums.countDocuments() === 0) {
         for (const album of demoAlbums) {
             for (const review of album.reviews) {
@@ -30,6 +31,7 @@ function escapeTitle(title) {
     return result;
 }
 
+// [P3-20] Build an album filter from the title and format parameters.
 export function createAlbumFilter(title, format) {
     const filter = {};
     if (title) {
@@ -45,6 +47,7 @@ export async function countAlbums(filter) {
     return await albums.countDocuments(filter);
 }
 
+// [P3-02] Filter the catalogue and return six albums per page for infinite scroll.
 export async function getAlbumsPage(page, filter) {
     const pageSize = 6;
     const first = (page - 1) * pageSize;
@@ -62,6 +65,7 @@ export async function getAlbum(id) {
     return await albums.findOne({ _id: new ObjectId(id) });
 }
 
+// [P3-04] Check MongoDB for a matching title, excluding the album being edited.
 export async function albumTitleExists(title, currentId) {
     const album = await albums.findOne({ album_title: title });
     return album !== null && album._id.toString() !== currentId;

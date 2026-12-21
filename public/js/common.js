@@ -1,5 +1,7 @@
+// [P3-22] Create one Bootstrap modal for confirmation and error dialogs.
 const dialog = new bootstrap.Modal(document.getElementById('dialog'));
 
+// [P3-08] [P3-14] [P3-22] Display errors in a Bootstrap dialog that the user can close.
 export function showDialog(title, message, askDelete = false) {
     document.getElementById('dialog-title').textContent = title;
     document.getElementById('message').textContent = message;
@@ -22,6 +24,7 @@ export async function request(url, options = {}) {
     return response;
 }
 
+// [P3-18] Show the spinner and disable the button during AJAX submissions and deletions.
 export function setBusy(button, busy) {
     button.disabled = busy;
     button.getElementsByClassName('spinner-border')[0].hidden = !busy;

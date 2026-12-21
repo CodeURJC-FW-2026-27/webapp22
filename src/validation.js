@@ -53,6 +53,7 @@ export function reviewTitleExists(reviews, title, currentId) {
     return false;
 }
 
+// [P3-12] [P3-17] Validate review fields and reject duplicate titles on both create and edit.
 export function validateReview(body, reviews, currentId) {
     const errors = [];
     const names = ['review_title', 'nickname', 'review_date', 'opinion', 'rating'];

@@ -31,6 +31,7 @@ export async function storeAlbum(album, previous, file, remove) {
         return { error: 'El álbum ha cambiado. Vuelve a abrir el formulario.' };
     }
     if (previous && (file || remove)) {
+        // [P3-10] Delete the previous cover file after the album update succeeds.
         await removeCover(previous.cover_image);
     }
     return { id };

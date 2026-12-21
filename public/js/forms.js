@@ -1,6 +1,7 @@
 import { request, showDialog, setBusy } from './common.js';
 import { fieldError, coverError } from './rules.js';
 
+// [P3-03] [P3-12] [P3-23] Use Bootstrap to show validation errors below each field on the client.
 function showError(field, message) {
     if (message) {
         field.classList.add('is-invalid');
@@ -36,6 +37,7 @@ export function clearErrors(form) {
 }
 
 // Ignore a late response if the user has already changed the title.
+// [P3-04] [P3-17] Check for duplicate titles with AJAX and display the error below the field.
 async function checkTitle(form, field, submitting) {
     const title = field.value.trim();
     const params = new URLSearchParams({ title: title, id: form.dataset.id });
@@ -65,6 +67,7 @@ async function checkTitle(form, field, submitting) {
     }
 }
 
+// [P3-04] Check the title as the user types, then ask the server about duplicates.
 export function watchFields(form) {
     form.addEventListener('input', function (event) {
         const field = event.target;
@@ -75,6 +78,7 @@ export function watchFields(form) {
     });
 }
 
+// [P3-03] [P3-12] Validate each album or review field when the user submits the form.
 async function validateForm(form) {
     let valid = true;
     const title = form.getElementsByClassName('title-field')[0];
@@ -90,6 +94,7 @@ async function validateForm(form) {
     return false;
 }
 
+// [P3-09] [P3-17] [P3-21] Share validation, AJAX submission and error handling between create and edit forms.
 export async function saveForm(form) {
     const button = form.getElementsByClassName('save')[0];
     if (button.disabled) {
@@ -99,14 +104,17 @@ export async function saveForm(form) {
     try {
         // Keep the submitted values together while the title check is pending.
         const data = new FormData(form);
+        // [P3-03] Stop the submission if the album or review fails validation before the POST.
         if (!await validateForm(form)) {
             return;
         }
         // Multer accepts multipart data. Body-parser reads URL-encoded reviews.
         const body = form.id === 'album-form' ? data : new URLSearchParams(data);
+        // [P3-05] [P3-11] [P3-16] Send the validated album or review form by AJAX without a page reload.
         const response = await request(form.action, { method: 'POST', body: body });
         return await response.text();
     } catch (error) {
+        // [P3-08] [P3-14] [P3-17] Show a dismissible error dialog and keep the form values for correction.
         showDialog('No se pudo guardar', error.message);
     } finally {
         setBusy(button, false);

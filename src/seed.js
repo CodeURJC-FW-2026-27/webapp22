@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import { initializeAlbums, getDemoCovers } from './albums.js';
 import { UPLOADS_FOLDER, safeFilename } from './uploads.js';
 
+// [P3-01] Load demo albums and reviews and prepare their cover images.
 export async function initializeDemoData() {
     const data = await fs.readFile('./data/albums.json', 'utf8');
     const albums = JSON.parse(data);

@@ -74,6 +74,7 @@ router.get('/check-title', async (req, res) => {
 router.post('/albums', receiveCover, saveAlbum);
 router.post('/albums/:id/edit', receiveCover, saveAlbum);
 
+// [P3-09] [P3-21] Reuse the same server validation for album creation and editing.
 async function saveAlbum(req, res) {
     const id = req.params.id;
     let previous = null;

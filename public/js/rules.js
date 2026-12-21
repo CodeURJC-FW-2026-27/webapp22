@@ -1,4 +1,5 @@
 // Both Node and the browser import these field rules.
+// [P3-19] Album rules use English names. User-facing messages are in Spanish.
 export const albumRules = {
     descriptionMin: 20,
     descriptionMax: 2000,
@@ -38,11 +39,13 @@ function validPrice(value) {
 // An empty message means that the field passed its local checks.
 export function fieldError(name, value) {
     const text = readText(value);
+    // [P3-04] [P3-12] Reject empty fields and whitespace-only values, including titles.
     if (!text) {
         return 'Este campo es obligatorio.';
     }
 
     switch (name) {
+        // [P3-04] Check that the album title starts with an uppercase letter.
         case 'album_title':
             if (!new RegExp('^' + albumRules.titlePattern + '$').test(text)) {
                 return 'El título debe comenzar por una letra mayúscula.';

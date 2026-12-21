@@ -17,6 +17,7 @@ function releasePreview() {
     }
 }
 
+// [P3-06] Preview the selected cover image before saving the album.
 function showCover() {
     releasePreview();
     remove.value = 'no';
@@ -40,6 +41,7 @@ dropArea.addEventListener('dragover', function (event) {
 dropArea.addEventListener('dragleave', function () {
     dropArea.classList.remove('dragging');
 });
+// [P3-06] Accept a single cover image dropped from the file manager.
 dropArea.addEventListener('drop', function (event) {
     event.preventDefault();
     dropArea.classList.remove('dragging');
@@ -52,6 +54,7 @@ dropArea.addEventListener('drop', function (event) {
 });
 
 // The original file stays on the server until the edit is saved.
+// [P3-07] [P3-10] Clear the selected image and mark the existing cover for removal on save.
 document.getElementById('remove-cover').onclick = function () {
     releasePreview();
     cover.value = '';
@@ -61,6 +64,7 @@ document.getElementById('remove-cover').onclick = function () {
 };
 
 watchFields(form);
+// [P3-05] [P3-09] Submit a new or edited album with AJAX without reloading the form.
 form.onsubmit = async function (event) {
     event.preventDefault();
     const url = await saveForm(form);
@@ -71,6 +75,7 @@ form.onsubmit = async function (event) {
         } catch (error) {
             console.log('Confirmation unavailable');
         }
+        // [P3-05] [P3-09] Open the detail page only after the album has been saved.
         window.location.href = url;
     }
 };

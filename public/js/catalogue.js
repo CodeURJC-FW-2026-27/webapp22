@@ -12,6 +12,7 @@ let nextPage = 2;
 let loading = false;
 let finished = false;
 
+// [P3-02] Infinite scroll loads the next catalogue page near the bottom of the window.
 async function loadMore() {
     // Several scroll events can arrive before the first response.
     if (loading || finished || !retry.hidden) {
@@ -25,6 +26,7 @@ async function loadMore() {
     }
 
     loading = true;
+    // [P3-18] Show the spinner while the next page is loading.
     spinner.hidden = false;
     try {
         const response = await request('/catalogue?' + filters + '&page=' + nextPage);
