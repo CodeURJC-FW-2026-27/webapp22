@@ -3,19 +3,19 @@ import * as albums from './albums.js';
 import * as views from './viewModels.js';
 import { validateAlbum, validateReview, reviewTitleExists } from './validation.js';
 import { receiveCover, validateCover, removeCover } from './uploads.js';
-import { storeAlbum } from './albumStorage.js';
+import { saveAlbumWithCover } from './albumStorage.js';
 import { readText } from '../public/js/rules.js';
 
 const router = express.Router();
 export default router;
 
 // Catalogue. Send a full page first and just the cards on later requests.
-function firstPage(req, res) {
+function showFirstCataloguePage(req, res) {
     return showCatalogue(res, 1, true);
 }
 
-router.get('/', firstPage);
-router.get('/detail', firstPage);
+router.get('/', showFirstCataloguePage);
+router.get('/detail', showFirstCataloguePage);
 
 router.get('/catalogue', (req, res) => {
     const page = readText(req.query.page);
@@ -29,7 +29,7 @@ async function showCatalogue(res, page, fullPage) {
     const filter = albums.createAlbumFilter(res.locals.searchTitle, res.locals.selectedFormat);
     const albumPage = await albums.getAlbumsPage(page, filter);
     for (const album of albumPage) {
-        views.prepareCard(album);
+        views.prepareAlbumCard(album);
     }
     if (fullPage) {
         const total = await albums.countAlbums(filter);
@@ -71,11 +71,11 @@ router.get('/check-title', async (req, res) => {
 });
 
 // Creation and editing use the same upload and validation code.
-router.post('/albums', receiveCover, saveAlbum);
-router.post('/albums/:id/edit', receiveCover, saveAlbum);
+router.post('/albums', receiveCover, handleSaveAlbum);
+router.post('/albums/:id/edit', receiveCover, handleSaveAlbum);
 
 // [P3-09] [P3-21] Reuse the same server validation for album creation and editing.
-async function saveAlbum(req, res) {
+async function handleSaveAlbum(req, res) {
     const id = req.params.id;
     let previousAlbum = null;
     if (id) {
@@ -86,21 +86,23 @@ async function saveAlbum(req, res) {
     }
 
     const body = req.body || {};
-    const result = await validateAlbum(body, id);
+    const validationResult = await validateAlbum(body, id);
     const error = validateCover(req.file, Boolean(id));
     if (error) {
-        result.errors.push(error);
+        validationResult.errors.push(error);
     }
-    if (result.errors.length > 0) {
-        return res.status(400).send(result.errors.join('\n'));
+    if (validationResult.errors.length > 0) {
+        return res.status(400).send(validationResult.errors.join('\n'));
     }
 
     const removeCoverRequested = body.remove_cover === 'yes';
-    const saved = await storeAlbum(result.album, previousAlbum, req.file, removeCoverRequested);
-    if (saved.error) {
-        return res.status(409).send(saved.error);
+    const albumSaveResult = await saveAlbumWithCover(
+        validationResult.album, previousAlbum, req.file, removeCoverRequested
+    );
+    if (albumSaveResult.error) {
+        return res.status(409).send(albumSaveResult.error);
     }
-    res.status(id ? 200 : 201).send('/albums/' + saved.id);
+    res.status(id ? 200 : 201).send('/albums/' + albumSaveResult.id);
 }
 
 router.post('/albums/:id/delete', async (req, res) => {
@@ -123,10 +125,10 @@ router.get('/albums/:id/check-review', async (req, res) => {
     res.json({ exists });
 });
 
-router.post('/albums/:id/reviews', saveReview);
-router.post('/albums/:id/reviews/:reviewId/edit', saveReview);
+router.post('/albums/:id/reviews', handleSaveReview);
+router.post('/albums/:id/reviews/:reviewId/edit', handleSaveReview);
 
-async function saveReview(req, res) {
+async function handleSaveReview(req, res) {
     const album = await albums.getAlbum(req.params.id);
     if (!album) {
         return missingAlbum(res);
@@ -136,15 +138,15 @@ async function saveReview(req, res) {
         return res.status(404).send('La reseña ya no existe.');
     }
 
-    const result = validateReview(req.body || {}, album.reviews, id);
-    if (result.errors.length > 0) {
-        return res.status(400).send(result.errors.join('\n'));
+    const validationResult = validateReview(req.body || {}, album.reviews, id);
+    if (validationResult.errors.length > 0) {
+        return res.status(400).send(validationResult.errors.join('\n'));
     }
-    const saved = await albums.saveReview(album, result.review, id);
-    if (!saved) {
+    const reviewSaved = await albums.saveReviewToDatabase(album, validationResult.review, id);
+    if (!reviewSaved) {
         return res.status(409).send('Las reseñas han cambiado. Comprueba los datos y vuelve a guardar.');
     }
-    res.status(id ? 200 : 201).render('review', views.reviewCard(album._id, result.review));
+    res.status(id ? 200 : 201).render('review', views.reviewCard(album._id, validationResult.review));
 }
 
 function hasReview(reviews, id) {
@@ -157,7 +159,7 @@ function hasReview(reviews, id) {
 }
 
 router.post('/albums/:id/reviews/:reviewId/delete', async (req, res) => {
-    const deleted = await albums.deleteReview(req.params.id, req.params.reviewId);
+    const deleted = await albums.deleteReviewFromDatabase(req.params.id, req.params.reviewId);
     if (!deleted) {
         return res.status(404).send('La reseña ya no existe.');
     }

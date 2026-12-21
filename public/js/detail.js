@@ -1,11 +1,11 @@
-import { request, showDialog, setBusy } from './common.js';
-import { watchFields, saveForm, clearErrors } from './forms.js';
+import { sendAjaxRequest, showDialog, setButtonLoading } from './common.js';
+import { enableLiveValidation, validateAndSubmitForm, clearErrors } from './forms.js';
 
 const albumDeleteForm = document.getElementById('delete-album');
 const confirmDelete = document.getElementById('confirm-delete');
 const reviews = document.getElementById('reviews');
 const emptyReviewsMessage = document.getElementById('empty');
-const newReview = document.getElementById('new-review');
+const newReviewForm = document.getElementById('new-review');
 
 // Show the confirmation only on the first visit after saving the album.
 try {
@@ -19,15 +19,15 @@ try {
 
 // [P3-18] Album and review deletion share the same request, spinner and error handling.
 async function sendDeleteRequest(url, button, errorTitle) {
-    setBusy(button, true);
+    setButtonLoading(button, true);
     try {
-        await request(url, { method: 'POST' });
+        await sendAjaxRequest(url, { method: 'POST' });
         return true;
     } catch (error) {
         showDialog(errorTitle, error.message);
         return false;
     } finally {
-        setBusy(button, false);
+        setButtonLoading(button, false);
     }
 }
 
@@ -45,7 +45,7 @@ confirmDelete.onclick = async function () {
 };
 
 // [P3-15] Delete the review with AJAX and remove its card without reloading the page.
-async function deleteReview(reviewCard, form) {
+async function submitReviewDeletion(reviewCard, form) {
     const button = form.getElementsByTagName('button')[0];
     const deleted = await sendDeleteRequest(form.action, button, 'No se pudo borrar la reseña');
     if (deleted) {
@@ -54,8 +54,8 @@ async function deleteReview(reviewCard, form) {
     }
 }
 
-async function saveReview(form, reviewCard) {
-    const html = await saveForm(form);
+async function submitReviewForm(form, reviewCard) {
+    const html = await validateAndSubmitForm(form);
     if (!html) {
         return;
     }
@@ -71,51 +71,51 @@ async function saveReview(form, reviewCard) {
     // Only this card changes. Other open editors keep their unsaved text.
     // [P3-13] [P3-16] Display the saved review and reconnect the updated card controls.
     reviewCard.innerHTML = html;
-    connectReview(reviewCard);
+    setupReviewEvents(reviewCard);
     showDialog('Reseña guardada', 'La lista de reseñas se ha actualizado.');
 }
 
-function connectReviewEditor(reviewCard, form) {
-    const article = reviewCard.getElementsByTagName('article')[0];
-    const editor = reviewCard.getElementsByClassName('editor')[0];
+function setupReviewEditButtons(reviewCard, form) {
+    const reviewContent = reviewCard.getElementsByTagName('article')[0];
+    const reviewEditor = reviewCard.getElementsByClassName('editor')[0];
 
     // [P3-16] Switch the review card to its prefilled edit form.
     reviewCard.getElementsByClassName('edit-review')[0].onclick = function () {
-        article.hidden = true;
-        editor.hidden = false;
+        reviewContent.hidden = true;
+        reviewEditor.hidden = false;
     };
     reviewCard.getElementsByClassName('cancel')[0].onclick = function () {
         form.reset();
         clearErrors(form);
-        editor.hidden = true;
-        article.hidden = false;
+        reviewEditor.hidden = true;
+        reviewContent.hidden = false;
     };
 }
 
 // New and existing cards use the same controls.
-function connectReview(reviewCard) {
+function setupReviewEvents(reviewCard) {
     const form = reviewCard.getElementsByClassName('review-form')[0];
     const deleteForm = reviewCard.getElementsByClassName('delete-review')[0];
-    watchFields(form);
-    connectReviewEditor(reviewCard, form);
+    enableLiveValidation(form);
+    setupReviewEditButtons(reviewCard, form);
 
     // [P3-16] [P3-17] Submit the edited review without reloading and reuse the creation checks.
     form.onsubmit = function (event) {
         event.preventDefault();
-        saveReview(form, reviewCard);
+        submitReviewForm(form, reviewCard);
     };
     deleteForm.onsubmit = function (event) {
         event.preventDefault();
-        deleteReview(reviewCard, deleteForm);
+        submitReviewDeletion(reviewCard, deleteForm);
     };
 }
 
-watchFields(newReview);
+enableLiveValidation(newReviewForm);
 // [P3-11] Create a review without reloading the album detail page.
-newReview.onsubmit = function (event) {
+newReviewForm.onsubmit = function (event) {
     event.preventDefault();
-    saveReview(newReview);
+    submitReviewForm(newReviewForm);
 };
 for (const reviewCard of reviews.getElementsByClassName('review')) {
-    connectReview(reviewCard);
+    setupReviewEvents(reviewCard);
 }

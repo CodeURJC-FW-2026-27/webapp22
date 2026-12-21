@@ -1,20 +1,20 @@
-import { request, showDialog } from './common.js';
+import { sendAjaxRequest, showDialog } from './common.js';
 
 const albumList = document.getElementById('album-list');
 const scrollTrigger = document.getElementById('more');
-const retry = document.getElementById('retry');
-const spinner = document.getElementById('loading');
+const retryButton = document.getElementById('retry');
+const loadingSpinner = document.getElementById('loading');
 const totalAlbums = Number(document.getElementById('total').value);
-const search = document.getElementById('search-form');
-const filters = new URLSearchParams(new FormData(search));
+const searchForm = document.getElementById('search-form');
+const filters = new URLSearchParams(new FormData(searchForm));
 
 let nextPage = 2;
-let loading = false;
-let finished = false;
+let loadingAlbums = false;
+let allAlbumsLoaded = false;
 
 function shouldLoadMoreAlbums() {
     // Several scroll events can arrive before the first response.
-    if (loading || finished || !retry.hidden) {
+    if (loadingAlbums || allAlbumsLoaded || !retryButton.hidden) {
         return false;
     }
     const loadedAlbums = albumList.getElementsByClassName('album-card').length;
@@ -25,38 +25,38 @@ function shouldLoadMoreAlbums() {
 }
 
 // [P3-02] Infinite scroll loads the next catalogue page near the bottom of the window.
-async function loadMore() {
+async function loadMoreAlbums() {
     if (!shouldLoadMoreAlbums()) {
         return;
     }
 
-    loading = true;
+    loadingAlbums = true;
     // [P3-18] Show the spinner while the next page is loading.
-    spinner.hidden = false;
+    loadingSpinner.hidden = false;
     try {
-        const response = await request('/catalogue?' + filters + '&page=' + nextPage);
+        const response = await sendAjaxRequest('/catalogue?' + filters + '&page=' + nextPage);
         const cardsHtml = await response.text();
         if (cardsHtml.trim()) {
             albumList.innerHTML += cardsHtml;
             nextPage++;
         } else {
-            finished = true;
+            allAlbumsLoaded = true;
         }
     } catch (error) {
-        retry.hidden = false;
+        retryButton.hidden = false;
         showDialog('Error al cargar los álbumes', error.message);
     } finally {
-        spinner.hidden = true;
-        loading = false;
+        loadingSpinner.hidden = true;
+        loadingAlbums = false;
     }
     // A tall window may still have room for more cards.
-    loadMore();
+    loadMoreAlbums();
 }
 
-retry.onclick = function () {
-    retry.hidden = true;
-    loadMore();
+retryButton.onclick = function () {
+    retryButton.hidden = true;
+    loadMoreAlbums();
 };
-window.addEventListener('scroll', loadMore);
-window.addEventListener('resize', loadMore);
-loadMore();
+window.addEventListener('scroll', loadMoreAlbums);
+window.addEventListener('resize', loadMoreAlbums);
+loadMoreAlbums();

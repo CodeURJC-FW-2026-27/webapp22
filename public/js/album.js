@@ -1,13 +1,13 @@
 import { showDialog } from './common.js';
-import { watchFields, validateField, saveForm } from './forms.js';
+import { enableLiveValidation, validateField, validateAndSubmitForm } from './forms.js';
 
 const form = document.getElementById('album-form');
-const cover = document.getElementById('cover-image');
-const preview = document.getElementById('preview');
-const image = document.getElementById('cover-preview');
+const coverInput = document.getElementById('cover-image');
+const previewContainer = document.getElementById('preview');
+const coverPreviewImage = document.getElementById('cover-preview');
 const dropArea = document.getElementById('drop-area');
 const removeCoverFlag = document.getElementById('remove-flag');
-const originalCover = image.src;
+const originalCover = coverPreviewImage.src;
 let previewUrl = '';
 
 function releasePreview() {
@@ -21,19 +21,19 @@ function releasePreview() {
 function showCover() {
     releasePreview();
     removeCoverFlag.value = 'no';
-    const file = cover.files[0];
-    const valid = validateField(cover);
-    preview.hidden = !file && !originalCover;
-    image.hidden = !valid;
+    const file = coverInput.files[0];
+    const valid = validateField(coverInput);
+    previewContainer.hidden = !file && !originalCover;
+    coverPreviewImage.hidden = !valid;
     if (file && valid) {
         previewUrl = URL.createObjectURL(file);
-        image.src = previewUrl;
+        coverPreviewImage.src = previewUrl;
     } else if (originalCover) {
-        image.src = originalCover;
+        coverPreviewImage.src = originalCover;
     }
 }
 
-cover.addEventListener('change', showCover);
+coverInput.addEventListener('change', showCover);
 dropArea.addEventListener('dragover', function (event) {
     event.preventDefault();
     dropArea.classList.add('dragging');
@@ -49,7 +49,7 @@ dropArea.addEventListener('drop', function (event) {
         showDialog('Portada', 'Arrastra una sola imagen.');
         return;
     }
-    cover.files = event.dataTransfer.files;
+    coverInput.files = event.dataTransfer.files;
     showCover();
 });
 
@@ -57,17 +57,17 @@ dropArea.addEventListener('drop', function (event) {
 // [P3-07] [P3-10] Clear the selected image and mark the existing cover for removal on save.
 document.getElementById('remove-cover').onclick = function () {
     releasePreview();
-    cover.value = '';
-    preview.hidden = true;
+    coverInput.value = '';
+    previewContainer.hidden = true;
     removeCoverFlag.value = 'yes';
-    validateField(cover);
+    validateField(coverInput);
 };
 
-watchFields(form);
+enableLiveValidation(form);
 // [P3-05] [P3-09] Submit a new or edited album with AJAX without reloading the form.
 form.onsubmit = async function (event) {
     event.preventDefault();
-    const url = await saveForm(form);
+    const url = await validateAndSubmitForm(form);
     if (url) {
         // Storage may be disabled. A successful save must still open the album.
         try {

@@ -34,7 +34,7 @@ const labels = {
 };
 
 // Only accept the named fields. Never copy the complete request into MongoDB.
-function readFields(body, fieldNames, errors) {
+function readAndValidateFields(body, fieldNames, errors) {
     const fieldValues = {};
     for (const name of fieldNames) {
         fieldValues[name] = readText(body[name]);
@@ -48,7 +48,7 @@ function readFields(body, fieldNames, errors) {
 
 export async function validateAlbum(body, currentId) {
     const errors = [];
-    const album = readFields(body, albumFields, errors);
+    const album = readAndValidateFields(body, albumFields, errors);
     album.record_price = Number(album.record_price);
 
     if (album.format && !formatLabel(album.format)) {
@@ -72,7 +72,7 @@ export function reviewTitleExists(reviews, title, currentId) {
 // [P3-12] [P3-17] Validate review fields and reject duplicate titles on both create and edit.
 export function validateReview(body, reviews, currentId) {
     const errors = [];
-    const review = readFields(body, reviewFields, errors);
+    const review = readAndValidateFields(body, reviewFields, errors);
     review.rating = Number(review.rating);
 
     if (reviewTitleExists(reviews, review.review_title, currentId)) {

@@ -12,7 +12,7 @@ function coverUrl(album) {
     return '';
 }
 
-export function prepareCard(album) {
+export function prepareAlbumCard(album) {
     album.displayPrice = album.record_price.toFixed(2);
     album.coverUrl = coverUrl(album);
 }
@@ -77,7 +77,7 @@ export function reviewCard(albumId, review) {
 }
 
 export function albumDetail(album) {
-    prepareCard(album);
+    prepareAlbumCard(album);
     album.displayFormat = formatLabel(album.format);
     album.displayReleaseDate = displayDate(album.release_date);
     const cards = [];

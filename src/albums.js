@@ -92,7 +92,7 @@ export async function deleteAlbum(id) {
 }
 
 // Save only if the list checked for duplicate titles has not changed.
-export async function saveReview(album, review, reviewId) {
+export async function saveReviewToDatabase(album, review, reviewId) {
     const filter = { _id: album._id, reviews: album.reviews };
     let change;
     if (reviewId) {
@@ -108,7 +108,7 @@ export async function saveReview(album, review, reviewId) {
     return result.matchedCount === 1;
 }
 
-export async function deleteReview(albumId, reviewId) {
+export async function deleteReviewFromDatabase(albumId, reviewId) {
     if (!ObjectId.isValid(albumId) || !ObjectId.isValid(reviewId)) {
         return false;
     }

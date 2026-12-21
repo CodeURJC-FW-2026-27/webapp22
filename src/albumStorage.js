@@ -13,7 +13,7 @@ async function saveAlbumDocument(album, previousAlbum) {
 }
 
 // A new file belongs to the album only after MongoDB accepts the change.
-export async function storeAlbum(album, previousAlbum, coverFile, removeCoverRequested) {
+export async function saveAlbumWithCover(album, previousAlbum, coverFile, removeCoverRequested) {
     const coverChanged = Boolean(coverFile) || removeCoverRequested;
     let newCoverName = '';
     if (coverFile) {

@@ -11,7 +11,7 @@ export function showDialog(title, message, askDelete = false) {
 }
 
 // Fetch also returns a response for HTTP errors.
-export async function request(url, options = {}) {
+export async function sendAjaxRequest(url, options = {}) {
     let response;
     try {
         response = await fetch(url, options);
@@ -25,7 +25,7 @@ export async function request(url, options = {}) {
 }
 
 // [P3-18] Show the spinner and disable the button during AJAX submissions and deletions.
-export function setBusy(button, busy) {
+export function setButtonLoading(button, busy) {
     button.disabled = busy;
     button.getElementsByClassName('spinner-border')[0].hidden = !busy;
 }

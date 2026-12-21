@@ -13,6 +13,8 @@ export const reviewRules = {
     ratingMax: 5
 };
 
+export const optionalFields = [];
+
 export const dateRules = { min: '0001-01-01', max: '9999-12-31' };
 const sizeInMiB = 5;
 export const maxCoverSize = sizeInMiB * 1024 * 1024;
@@ -51,6 +53,9 @@ function validRating(value) {
 export function fieldError(name, value) {
     const text = readText(value);
     // [P3-04] [P3-12] Reject empty fields and whitespace-only values, including titles.
+    if (!text && optionalFields.indexOf(name) !== -1) {
+        return '';
+    }
     if (!text) {
         return 'Este campo es obligatorio.';
     }
