@@ -312,6 +312,22 @@ npm run watch
 
 #### David Esteban Bernardo
 
+**Tareas realizadas:** Me encargué del scroll infinito y la paginación dinámica del catálogo, la integración modular de los scripts AJAX y los controles compartidos. Implementé el almacenamiento y actualización de portadas, la confirmación de borrado con Bootstrap, y la creación y edición de reseñas sin recargar la página.
+
+**Cinco commits más significativos:**
+1. [infinite scroll for album catalogue and refactor album card rendering](https://github.com/CodeURJC-FW-2026-27/webapp22/commit/4697c9168a01bc27abb5d13bbc32e2802e9fa34f)
+2. [ES modules for catalogue scrolling and shared controls](https://github.com/CodeURJC-FW-2026-27/webapp22/commit/0df2322afdd686e06e9e5c74829042d02e75d738)
+3. [cover storage and review updates](https://github.com/CodeURJC-FW-2026-27/webapp22/commit/a19d4afb3b1163c8a110f5542ea6a783f282dcc5)
+4. [Confirm album deletion in a Bootstrap modal](https://github.com/CodeURJC-FW-2026-27/webapp22/commit/bdbb6144a92e79bb792dcc5b31e7f08157784ed3)
+5. [create and edit reviews without reloading the album](https://github.com/CodeURJC-FW-2026-27/webapp22/commit/716cf74d6d03affa5d9344a064ba226d8ecaafa6)
+
+**Cinco ficheros con mayor participación:**
+1. [src/router.js](https://github.com/CodeURJC-FW-2026-27/webapp22/blob/main/src/router.js)
+2. [public/js/detail.js](https://github.com/CodeURJC-FW-2026-27/webapp22/blob/main/public/js/detail.js)
+3. [public/js/catalogue.js](https://github.com/CodeURJC-FW-2026-27/webapp22/blob/main/public/js/catalogue.js)
+4. [views/detail.html](https://github.com/CodeURJC-FW-2026-27/webapp22/blob/main/views/detail.html)
+5. [views/index.html](https://github.com/CodeURJC-FW-2026-27/webapp22/blob/main/views/index.html)
+
 #### Cristóbal Justo Rustarazo
 
 
