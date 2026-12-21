@@ -36,22 +36,31 @@ export function clearErrors(form) {
     }
 }
 
+function duplicateTitleMessage(field) {
+    if (field.name === 'album_title') {
+        return 'Ya existe un álbum con este título.';
+    }
+    return 'Ya existe una reseña con este título en este álbum.';
+}
+
+async function titleExists(form, title) {
+    const params = new URLSearchParams({ title: title, id: form.dataset.id });
+    const response = await request(form.dataset.check + '?' + params);
+    const result = await response.json();
+    return result.exists;
+}
+
 // Ignore a late response if the user has already changed the title.
 // [P3-04] [P3-17] Check for duplicate titles with AJAX and display the error below the field.
 async function checkTitle(form, field, submitting) {
     const title = field.value.trim();
-    const params = new URLSearchParams({ title: title, id: form.dataset.id });
     try {
-        const response = await request(form.dataset.check + '?' + params);
-        const result = await response.json();
+        const duplicate = await titleExists(form, title);
         if (field.value.trim() !== title) {
             return false;
         }
-        if (result.exists) {
-            const message = field.name === 'album_title'
-                ? 'Ya existe un álbum con este título.'
-                : 'Ya existe una reseña con este título en este álbum.';
-            showError(field, message);
+        if (duplicate) {
+            showError(field, duplicateTitleMessage(field));
             return false;
         }
         showError(field, '');
@@ -88,10 +97,19 @@ async function validateForm(form) {
         }
     }
     if (validateField(title)) {
-        const available = await checkTitle(form, title, true);
-        return valid && available;
+        const titleAvailable = await checkTitle(form, title, true);
+        return valid && titleAvailable;
     }
     return false;
+}
+
+function buildRequestBody(form, formData) {
+    // Multer accepts multipart data. Body-parser reads URL-encoded reviews.
+    if (form.id === 'album-form') {
+        return formData;
+    } else {
+        return new URLSearchParams(formData);
+    }
 }
 
 // [P3-09] [P3-17] [P3-21] Share validation, AJAX submission and error handling between create and edit forms.
@@ -103,13 +121,12 @@ export async function saveForm(form) {
     setBusy(button, true);
     try {
         // Keep the submitted values together while the title check is pending.
-        const data = new FormData(form);
+        const formData = new FormData(form);
         // [P3-03] Stop the submission if the album or review fails validation before the POST.
         if (!await validateForm(form)) {
             return;
         }
-        // Multer accepts multipart data. Body-parser reads URL-encoded reviews.
-        const body = form.id === 'album-form' ? data : new URLSearchParams(data);
+        const body = buildRequestBody(form, formData);
         // [P3-05] [P3-11] [P3-16] Send the validated album or review form by AJAX without a page reload.
         const response = await request(form.action, { method: 'POST', body: body });
         return await response.text();

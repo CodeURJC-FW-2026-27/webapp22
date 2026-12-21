@@ -27,15 +27,15 @@ router.get('/catalogue', (req, res) => {
 
 async function showCatalogue(res, page, fullPage) {
     const filter = albums.createAlbumFilter(res.locals.searchTitle, res.locals.selectedFormat);
-    const records = await albums.getAlbumsPage(page, filter);
-    for (const album of records) {
+    const albumPage = await albums.getAlbumsPage(page, filter);
+    for (const album of albumPage) {
         views.prepareCard(album);
     }
     if (fullPage) {
         const total = await albums.countAlbums(filter);
-        res.render('index', { albums: records, total: total });
+        res.render('index', { albums: albumPage, total: total });
     } else {
-        res.render('album-cards', { albums: records });
+        res.render('album-cards', { albums: albumPage });
     }
 }
 
@@ -77,10 +77,10 @@ router.post('/albums/:id/edit', receiveCover, saveAlbum);
 // [P3-09] [P3-21] Reuse the same server validation for album creation and editing.
 async function saveAlbum(req, res) {
     const id = req.params.id;
-    let previous = null;
+    let previousAlbum = null;
     if (id) {
-        previous = await albums.getAlbum(id);
-        if (!previous) {
+        previousAlbum = await albums.getAlbum(id);
+        if (!previousAlbum) {
             return missingAlbum(res);
         }
     }
@@ -95,7 +95,8 @@ async function saveAlbum(req, res) {
         return res.status(400).send(result.errors.join('\n'));
     }
 
-    const saved = await storeAlbum(result.album, previous, req.file, body.remove_cover === 'yes');
+    const removeCoverRequested = body.remove_cover === 'yes';
+    const saved = await storeAlbum(result.album, previousAlbum, req.file, removeCoverRequested);
     if (saved.error) {
         return res.status(409).send(saved.error);
     }

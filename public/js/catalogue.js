@@ -1,10 +1,10 @@
 import { request, showDialog } from './common.js';
 
-const list = document.getElementById('album-list');
-const more = document.getElementById('more');
+const albumList = document.getElementById('album-list');
+const scrollTrigger = document.getElementById('more');
 const retry = document.getElementById('retry');
 const spinner = document.getElementById('loading');
-const total = Number(document.getElementById('total').value);
+const totalAlbums = Number(document.getElementById('total').value);
 const search = document.getElementById('search-form');
 const filters = new URLSearchParams(new FormData(search));
 
@@ -12,16 +12,21 @@ let nextPage = 2;
 let loading = false;
 let finished = false;
 
-// [P3-02] Infinite scroll loads the next catalogue page near the bottom of the window.
-async function loadMore() {
+function shouldLoadMoreAlbums() {
     // Several scroll events can arrive before the first response.
     if (loading || finished || !retry.hidden) {
-        return;
+        return false;
     }
-    if (list.getElementsByClassName('album-card').length >= total) {
-        return;
+    const loadedAlbums = albumList.getElementsByClassName('album-card').length;
+    if (loadedAlbums >= totalAlbums) {
+        return false;
     }
-    if (more.getBoundingClientRect().top > window.innerHeight + 100) {
+    return scrollTrigger.getBoundingClientRect().top <= window.innerHeight + 100;
+}
+
+// [P3-02] Infinite scroll loads the next catalogue page near the bottom of the window.
+async function loadMore() {
+    if (!shouldLoadMoreAlbums()) {
         return;
     }
 
@@ -30,9 +35,9 @@ async function loadMore() {
     spinner.hidden = false;
     try {
         const response = await request('/catalogue?' + filters + '&page=' + nextPage);
-        const cards = await response.text();
-        if (cards.trim()) {
-            list.innerHTML += cards;
+        const cardsHtml = await response.text();
+        if (cardsHtml.trim()) {
+            albumList.innerHTML += cardsHtml;
             nextPage++;
         } else {
             finished = true;

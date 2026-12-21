@@ -77,9 +77,9 @@ export async function addAlbum(album) {
     return result.insertedId;
 }
 
-export async function updateAlbum(previous, changes) {
+export async function updateAlbum(previousAlbum, changes) {
     // Do not overwrite another user's cover or replace the reviews.
-    const filter = { _id: previous._id, cover_image: previous.cover_image };
+    const filter = { _id: previousAlbum._id, cover_image: previousAlbum.cover_image };
     const result = await albums.updateOne(filter, { $set: changes });
     return result.matchedCount === 1;
 }
@@ -123,11 +123,11 @@ export async function getDemoCovers(demoAlbums) {
     if (await albums.countDocuments() === 0) {
         return demoAlbums;
     }
-    const names = [];
+    const demoCoverNames = [];
     for (const album of demoAlbums) {
-        names.push(album.cover_image);
+        demoCoverNames.push(album.cover_image);
     }
-    const filter = { cover_image: { $in: names } };
+    const filter = { cover_image: { $in: demoCoverNames } };
     const options = { projection: { cover_image: 1 } };
     return await albums.find(filter, options).toArray();
 }

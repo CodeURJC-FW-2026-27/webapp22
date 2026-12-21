@@ -1,25 +1,33 @@
 import { addAlbum, updateAlbum } from './albums.js';
 import { saveCover, removeCover } from './uploads.js';
 
-// A new file belongs to the album only after MongoDB accepts the change.
-export async function storeAlbum(album, previous, file, remove) {
-    let filename = '';
-    if (file) {
-        filename = await saveCover(file);
+async function saveAlbumDocument(album, previousAlbum) {
+    if (!previousAlbum) {
+        return await addAlbum(album);
     }
-    if (file || remove) {
-        album.cover_image = filename;
+    const updated = await updateAlbum(previousAlbum, album);
+    if (updated) {
+        return previousAlbum._id;
+    }
+    return null;
+}
+
+// A new file belongs to the album only after MongoDB accepts the change.
+export async function storeAlbum(album, previousAlbum, coverFile, removeCoverRequested) {
+    const coverChanged = Boolean(coverFile) || removeCoverRequested;
+    let newCoverName = '';
+    if (coverFile) {
+        newCoverName = await saveCover(coverFile);
+    }
+    if (coverChanged) {
+        album.cover_image = newCoverName;
     }
 
     let id;
     try {
-        if (!previous) {
-            id = await addAlbum(album);
-        } else if (await updateAlbum(previous, album)) {
-            id = previous._id;
-        }
+        id = await saveAlbumDocument(album, previousAlbum);
     } catch (error) {
-        await removeCover(filename);
+        await removeCover(newCoverName);
         if (error.code === 11000) {
             return { error: 'Ya existe un álbum con ese título.' };
         }
@@ -27,12 +35,12 @@ export async function storeAlbum(album, previous, file, remove) {
     }
 
     if (!id) {
-        await removeCover(filename);
+        await removeCover(newCoverName);
         return { error: 'El álbum ha cambiado. Vuelve a abrir el formulario.' };
     }
-    if (previous && (file || remove)) {
+    if (previousAlbum && coverChanged) {
         // [P3-10] Delete the previous cover file after the album update succeeds.
-        await removeCover(previous.cover_image);
+        await removeCover(previousAlbum.cover_image);
     }
     return { id };
 }

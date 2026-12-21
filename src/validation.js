@@ -2,6 +2,23 @@ import { fieldError, readText } from '../public/js/rules.js';
 import { albumTitleExists } from './albums.js';
 import { formatLabel } from './formats.js';
 
+export const albumFields = [
+    'album_title',
+    'artist',
+    'description',
+    'release_date',
+    'format',
+    'record_price'
+];
+
+const reviewFields = [
+    'review_title',
+    'nickname',
+    'review_date',
+    'opinion',
+    'rating'
+];
+
 const labels = {
     album_title: 'Álbum',
     artist: 'Artista',
@@ -17,22 +34,21 @@ const labels = {
 };
 
 // Only accept the named fields. Never copy the complete request into MongoDB.
-function readFields(body, names, errors) {
-    const data = {};
-    for (const name of names) {
-        data[name] = readText(body[name]);
-        const message = fieldError(name, data[name]);
+function readFields(body, fieldNames, errors) {
+    const fieldValues = {};
+    for (const name of fieldNames) {
+        fieldValues[name] = readText(body[name]);
+        const message = fieldError(name, fieldValues[name]);
         if (message) {
             errors.push(labels[name] + ': ' + message);
         }
     }
-    return data;
+    return fieldValues;
 }
 
 export async function validateAlbum(body, currentId) {
     const errors = [];
-    const names = ['album_title', 'artist', 'description', 'release_date', 'format', 'record_price'];
-    const album = readFields(body, names, errors);
+    const album = readFields(body, albumFields, errors);
     album.record_price = Number(album.record_price);
 
     if (album.format && !formatLabel(album.format)) {
@@ -56,8 +72,7 @@ export function reviewTitleExists(reviews, title, currentId) {
 // [P3-12] [P3-17] Validate review fields and reject duplicate titles on both create and edit.
 export function validateReview(body, reviews, currentId) {
     const errors = [];
-    const names = ['review_title', 'nickname', 'review_date', 'opinion', 'rating'];
-    const review = readFields(body, names, errors);
+    const review = readFields(body, reviewFields, errors);
     review.rating = Number(review.rating);
 
     if (reviewTitleExists(reviews, review.review_title, currentId)) {

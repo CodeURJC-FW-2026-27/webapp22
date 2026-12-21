@@ -1,5 +1,5 @@
 import { albumFormats, formatLabel } from './formats.js';
-import { albumRules, dateRules, imageTypes, coverSizeMessage } from '../public/js/rules.js';
+import { albumRules, reviewRules, dateRules, imageTypes, coverSizeMessage } from '../public/js/rules.js';
 
 function displayDate(date) {
     return date.slice(8, 10) + '/' + date.slice(5, 7) + '/' + date.slice(0, 4);
@@ -46,7 +46,7 @@ export function albumForm(album = { format: 'vinyl' }) {
 function reviewForm(albumId, review = {}) {
     const editing = Boolean(review._id);
     const ratings = [];
-    for (let value = 1; value <= 5; value++) {
+    for (let value = reviewRules.ratingMin; value <= reviewRules.ratingMax; value++) {
         ratings.push({ value: value, selected: value === review.rating });
     }
 

@@ -8,6 +8,11 @@ export const albumRules = {
     titlePattern: '[A-ZÁÉÍÓÚÜÑ].*'
 };
 
+export const reviewRules = {
+    ratingMin: 1,
+    ratingMax: 5
+};
+
 export const dateRules = { min: '0001-01-01', max: '9999-12-31' };
 const sizeInMiB = 5;
 export const maxCoverSize = sizeInMiB * 1024 * 1024;
@@ -34,6 +39,12 @@ function validPrice(value) {
     const price = Number(value);
     return /^\d+(\.\d{1,2})?$/.test(value)
         && price >= albumRules.priceMin && price <= albumRules.priceMax;
+}
+
+function validRating(value) {
+    const rating = Number(value);
+    return /^(0|[1-9]\d*)$/.test(value)
+        && rating >= reviewRules.ratingMin && rating <= reviewRules.ratingMax;
 }
 
 // An empty message means that the field passed its local checks.
@@ -70,8 +81,9 @@ export function fieldError(name, value) {
             }
             break;
         case 'rating':
-            if (!/^[1-5]$/.test(text)) {
-                return 'Elige una valoración de 1 a 5.';
+            if (!validRating(text)) {
+                return 'Elige una valoración de ' + reviewRules.ratingMin
+                    + ' a ' + reviewRules.ratingMax + '.';
             }
             break;
     }

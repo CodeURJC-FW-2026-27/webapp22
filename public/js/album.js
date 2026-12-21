@@ -6,7 +6,7 @@ const cover = document.getElementById('cover-image');
 const preview = document.getElementById('preview');
 const image = document.getElementById('cover-preview');
 const dropArea = document.getElementById('drop-area');
-const remove = document.getElementById('remove-flag');
+const removeCoverFlag = document.getElementById('remove-flag');
 const originalCover = image.src;
 let previewUrl = '';
 
@@ -20,7 +20,7 @@ function releasePreview() {
 // [P3-06] Preview the selected cover image before saving the album.
 function showCover() {
     releasePreview();
-    remove.value = 'no';
+    removeCoverFlag.value = 'no';
     const file = cover.files[0];
     const valid = validateField(cover);
     preview.hidden = !file && !originalCover;
@@ -59,7 +59,7 @@ document.getElementById('remove-cover').onclick = function () {
     releasePreview();
     cover.value = '';
     preview.hidden = true;
-    remove.value = 'yes';
+    removeCoverFlag.value = 'yes';
     validateField(cover);
 };
 

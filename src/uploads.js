@@ -2,13 +2,24 @@ import multer from 'multer';
 import fs from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { maxCoverSize, coverError } from '../public/js/rules.js';
+import { albumFields } from './validation.js';
 
 export const UPLOADS_FOLDER = './uploads';
+
+const removeCoverFieldCount = 1;
+const maxTextFields = albumFields.length + removeCoverFieldCount;
+const maxCoverFiles = 1;
+const maxFormParts = maxTextFields + maxCoverFiles + 1;
 
 // Keep a single bounded file in memory until the form has passed validation.
 const upload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: maxCoverSize + 1, files: 1, fields: 7, parts: 9 }
+    limits: {
+        fileSize: maxCoverSize + 1,
+        files: maxCoverFiles,
+        fields: maxTextFields,
+        parts: maxFormParts
+    }
 });
 export const receiveCover = upload.single('cover_image');
 
@@ -44,7 +55,10 @@ function imageExtension(file) {
 
 export function validateCover(file, editing) {
     if (!file) {
-        return editing ? '' : 'La portada es obligatoria.';
+        if (editing) {
+            return '';
+        }
+        return 'La portada es obligatoria.';
     }
     const error = coverError(file.mimetype, file.size);
     if (error) {
