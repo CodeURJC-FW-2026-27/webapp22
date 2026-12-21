@@ -6,8 +6,6 @@ import { receiveCover, validateCover, removeCover } from './uploads.js';
 import { storeAlbum } from './albumStorage.js';
 import { readText } from '../public/js/rules.js';
 
-import { redirectToError, getLastError } from './errors.js';
-
 const router = express.Router();
 export default router;
 
@@ -156,58 +154,10 @@ function hasReview(reviews, id) {
     return false;
 }
 
-let lastConfirmation = null;
-
-// Store confirmation details in memory and redirect cleanly to /confirmacion.
-function redirectToConfirmation(res, confirmationData) {
-    lastConfirmation = confirmationData;
-    return res.redirect('/confirmacion');
-}
-
-// Render the shared error view at /error with clean URL.
-router.get('/error', (req, res) => {
-    const errorData = getLastError() || {
-        pageTitle: 'Error',
-        messages: ['Ha ocurrido un error inesperado.'],
-        returnUrl: '/',
-        returnLabel: 'Volver al catálogo'
-    };
-    res.render('error', errorData);
-});
-
-// Render the shared confirmation view at /confirmacion with clean URL.
-router.get('/confirmacion', (req, res) => {
-    const confirmationData = lastConfirmation || {
-        pageTitle: 'Operación completada',
-        messages: ['La operación se ha realizado correctamente.'],
-        returnUrl: '/',
-        returnLabel: 'Volver al catálogo'
-    };
-    res.render('confirmation', confirmationData);
-});
-
-// Delete a review and distinguish a missing album from a missing review.
 router.post('/albums/:id/reviews/:reviewId/delete', async (req, res) => {
     const deleted = await albums.deleteReview(req.params.id, req.params.reviewId);
     if (!deleted) {
-        if (!await albums.getAlbum(req.params.id)) return missingAlbum(res);
-        return showMissingReview(res, req.params.id);
+        return res.status(404).send('La reseña ya no existe.');
     }
-    return redirectToConfirmation(res, {
-        pageTitle: 'Reseña eliminada',
-        messages: ['La reseña se ha eliminado correctamente.'],
-        returnUrl: '/albums/' + req.params.id,
-        returnLabel: 'Volver al álbum'
-    });
+    res.status(204).send();
 });
-
-// Show a 404 when the review is not part of this album.
-function showMissingReview(res, albumId) {
-    return redirectToError(res, {
-        pageTitle: 'Reseña no encontrada',
-        messages: ['La reseña no existe en este álbum.'],
-        returnUrl: '/albums/' + albumId,
-        returnLabel: 'Volver al álbum'
-    });
-}
-

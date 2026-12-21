@@ -42,6 +42,15 @@ confirmDelete.onclick = async function () {
     }
 };
 
+async function deleteReview(item, form) {
+    const button = form.getElementsByTagName('button')[0];
+    const deleted = await sendDeleteRequest(form.action, button, 'No se pudo borrar la reseña');
+    if (deleted) {
+        item.remove();
+        empty.hidden = reviews.getElementsByClassName('review').length > 0;
+    }
+}
+
 async function saveReview(form, item) {
     const html = await saveForm(form);
     if (!html) {
@@ -66,6 +75,7 @@ function connectReview(item) {
     const article = item.getElementsByTagName('article')[0];
     const editor = item.getElementsByClassName('editor')[0];
     const form = item.getElementsByClassName('review-form')[0];
+    const deleteForm = item.getElementsByClassName('delete-review')[0];
     watchFields(form);
 
     item.getElementsByClassName('edit-review')[0].onclick = function () {
@@ -82,7 +92,10 @@ function connectReview(item) {
         event.preventDefault();
         saveReview(form, item);
     };
-
+    deleteForm.onsubmit = function (event) {
+        event.preventDefault();
+        deleteReview(item, deleteForm);
+    };
 }
 
 watchFields(newReview);
