@@ -1,27 +1,20 @@
 import { MongoClient, ObjectId } from 'mongodb';
 
-const client = new MongoClient('mongodb://127.0.0.1:27017', {
-    serverSelectionTimeoutMS: 5000
-});
+const client = new MongoClient('mongodb://127.0.0.1:27017', { serverSelectionTimeoutMS: 5000 });
 const database = client.db('musix_p3_final');
 const albums = database.collection('albums');
 
-// MongoDB also prevents duplicate titles if two users submit at the same time.
-export async function connectDatabase() {
-    await client.connect();
+export async function initializeAlbums(demoAlbums) {
+    // The index also protects against two simultaneous submissions.
     await albums.createIndex({ album_title: 1 }, { unique: true });
-}
-
-export async function closeDatabase() {
-    await client.close();
-}
-
-export async function isCatalogueEmpty() {
-    return await albums.findOne({}) === null;
-}
-
-export async function insertDemoAlbums(demoAlbums) {
-    await albums.insertMany(demoAlbums);
+    if (await albums.countDocuments() === 0) {
+        for (const album of demoAlbums) {
+            for (const review of album.reviews) {
+                review._id = new ObjectId();
+            }
+        }
+        await albums.insertMany(demoAlbums);
+    }
 }
 
 // Treat characters such as the dots in P.E.K.E. as ordinary text.
@@ -75,16 +68,15 @@ export async function albumTitleExists(title, currentId) {
 }
 
 export async function addAlbum(album) {
+    album.reviews = [];
     const result = await albums.insertOne(album);
     return result.insertedId;
 }
 
-// Only replace fields in the form. Keep the reviews and check that the cover has not changed.
-export async function updateAlbum(id, album, previousCover) {
-    const result = await albums.updateOne(
-        { _id: new ObjectId(id), cover_image: previousCover },
-        { $set: album }
-    );
+export async function updateAlbum(previous, changes) {
+    // Do not overwrite another user's cover or replace the reviews.
+    const filter = { _id: previous._id, cover_image: previous.cover_image };
+    const result = await albums.updateOne(filter, { $set: changes });
     return result.matchedCount === 1;
 }
 
@@ -92,56 +84,46 @@ export async function deleteAlbum(id) {
     if (!ObjectId.isValid(id)) {
         return null;
     }
-    return await albums.findOneAndDelete(
-        { _id: new ObjectId(id) },
-        { includeResultMetadata: false }
-    );
+    return await albums.findOneAndDelete({ _id: new ObjectId(id) });
 }
 
-// Assign an ID to the embedded review. Reject duplicate titles in this album.
-export async function addReview(albumId, review) {
-    if (!ObjectId.isValid(albumId)) return false;
-    review._id = new ObjectId();
-    const result = await albums.updateOne(
-        { _id: new ObjectId(albumId), 'reviews.review_title': { $ne: review.review_title } },
-        { $push: { reviews: review } }
-    );
-    return result.modifiedCount === 1;
-}
-
-// The $ operator updates the matched review. $nor rules out another review with this title.
-export async function updateReview(albumId, reviewId, review) {
-    if (!ObjectId.isValid(albumId) || !ObjectId.isValid(reviewId)) return false;
-    const id = new ObjectId(reviewId);
-    const result = await albums.updateOne(
-        {
-            _id: new ObjectId(albumId),
-            reviews: { $elemMatch: { _id: id } },
-            $nor: [{ reviews: { $elemMatch: { _id: { $ne: id }, review_title: review.review_title } } }]
-        },
-        { $set: {
-            'reviews.$.review_title': review.review_title,
-            'reviews.$.nickname': review.nickname,
-            'reviews.$.review_date': review.review_date,
-            'reviews.$.opinion': review.opinion,
-            'reviews.$.rating': review.rating
-        } }
-    );
+// Save only if the list checked for duplicate titles has not changed.
+export async function saveReview(album, review, reviewId) {
+    const filter = { _id: album._id, reviews: album.reviews };
+    let change;
+    if (reviewId) {
+        review._id = new ObjectId(reviewId);
+        filter['reviews._id'] = review._id;
+        // The dollar sign selects the review with the matching ID.
+        change = { $set: { 'reviews.$': review } };
+    } else {
+        review._id = new ObjectId();
+        change = { $push: { reviews: review } };
+    }
+    const result = await albums.updateOne(filter, change);
     return result.matchedCount === 1;
 }
 
-// Remove only the review with the requested ID.
 export async function deleteReview(albumId, reviewId) {
-    if (!ObjectId.isValid(albumId) || !ObjectId.isValid(reviewId)) return false;
-    const id = new ObjectId(reviewId);
-    const result = await albums.updateOne(
-        { _id: new ObjectId(albumId), 'reviews._id': id },
-        { $pull: { reviews: { _id: id } } }
-    );
+    if (!ObjectId.isValid(albumId) || !ObjectId.isValid(reviewId)) {
+        return false;
+    }
+    const filter = { _id: new ObjectId(albumId) };
+    const change = { $pull: { reviews: { _id: new ObjectId(reviewId) } } };
+    const result = await albums.updateOne(filter, change);
     return result.modifiedCount === 1;
 }
 
-export async function getAlbumCoverNames() {
-    const documents = await albums.find({}, { projection: { cover_image: 1 } }).toArray();
-    return documents.map(album => album.cover_image);
+// A restart should not bring back a demo cover that the user removed.
+export async function getDemoCovers(demoAlbums) {
+    if (await albums.countDocuments() === 0) {
+        return demoAlbums;
+    }
+    const names = [];
+    for (const album of demoAlbums) {
+        names.push(album.cover_image);
+    }
+    const filter = { cover_image: { $in: names } };
+    const options = { projection: { cover_image: 1 } };
+    return await albums.find(filter, options).toArray();
 }

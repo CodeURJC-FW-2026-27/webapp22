@@ -3,12 +3,13 @@ import express from 'express';
 import * as albums from './albums.js';
 import * as views from './viewModels.js';
 import { readText } from '../public/js/rules.js';
-import { getAlbum, addAlbum, updateAlbum, deleteAlbum, addReview, updateReview, deleteReview } from './albums.js';
+import { getAlbum, deleteAlbum, deleteReview } from './albums.js';
 
 import { validateAlbum, validateReview } from './validation.js';
 import { albumRules, dateRules } from '../public/js/rules.js';
 
-import { receiveCover, coverExtension, saveCover, removeCover, handleCoverError } from './uploads.js';
+import { receiveCover, validateCover, removeCover } from './uploads.js';
+import { storeAlbum } from './albumStorage.js';
 import { redirectToError, getLastError } from './errors.js';
 
 // Group catalogue, album and review endpoints in one Express router.
@@ -158,17 +159,9 @@ async function saveReview(req, res) {
     const { review, errors } = validateReview(req.body || {}, album.reviews, reviewId);
     if (errors.length > 0) return showReviewErrors(req, res, errors);
 
-    const saved = reviewId
-        ? await updateReview(req.params.id, reviewId, review)
-        : await addReview(req.params.id, review);
-    // Recheck records in case another request changed them during validation.
+    const saved = await albums.saveReview(album, review, reviewId);
     if (!saved) {
-        const currentAlbum = await getAlbum(req.params.id);
-        if (!currentAlbum) return showMissingAlbum(res);
-        if (reviewId && !currentAlbum.reviews.some(item => String(item._id) === reviewId)) {
-            return showMissingReview(res, req.params.id);
-        }
-        return showReviewErrors(req, res, ['Ya existe una reseña con ese título en este álbum.']);
+        return showReviewErrors(req, res, ['Las reseñas han cambiado. Vuelve a intentarlo.']);
     }
     return redirectToConfirmation(res, {
         pageTitle: reviewId ? 'Reseña actualizada' : 'Reseña creada',
@@ -232,67 +225,38 @@ router.get('/albums/:id/edit', async (req, res) => {
     res.render('new-element', views.albumForm(album));
 });
 
-// Multer reads multipart data before saving; its error handler runs on upload failures.
-router.post('/albums', receiveCover, saveAlbum, handleCoverError);
-router.post('/albums/:id/edit', receiveCover, saveAlbum, handleCoverError);
+// Creation and editing use the same upload and validation code.
+router.post('/albums', receiveCover, saveAlbum);
+router.post('/albums/:id/edit', receiveCover, saveAlbum);
 
-// Validate fields and cover, save the album, then clean up unused files.
 async function saveAlbum(req, res) {
-    const isEditing = Boolean(req.params.id);
-    // Keep the previous cover name for conflict detection and later cleanup.
-    const previousAlbum = isEditing ? await getAlbum(req.params.id) : null;
-    if (isEditing && !previousAlbum) return showMissingAlbum(res);
-    const { album, errors } = await validateAlbum(req.body || {}, isEditing ? req.params.id : '');
-    const extension = coverExtension(req.file);
-    if (!req.file && !isEditing) {
-        errors.push('La portada es obligatoria.');
-    } else if (req.file && !extension) {
-        errors.push('La portada debe ser una imagen PNG, JPEG, GIF o WebP.');
+    const id = req.params.id;
+    let previous = null;
+    if (id) {
+        previous = await albums.getAlbum(id);
+        if (!previous) {
+            return showMissingAlbum(res);
+        }
     }
-    if (errors.length > 0) return showAlbumErrors(req, res, errors);
 
-    // Write the cover only after all validation checks pass.
-    const filename = req.file ? await saveCover(req.file, extension) : '';
-    if (filename) album.cover_image = filename;
-    let id = req.params.id;
-    // Track whether the existing album still matches the expected cover.
-    let updated = true;
-    try {
-        if (isEditing) {
-            updated = await updateAlbum(id, album, previousAlbum.cover_image);
-        } else {
-            album.reviews = [];
-            id = await addAlbum(album);
-        }
-    } catch (error) {
-        if (filename) await removeCover(filename);
-        // Handle a duplicate title even if another request inserted it after validation.
-        if (error.code === 11000) {
-            return showAlbumErrors(req, res, ['Ya existe un álbum con ese título.']);
-        }
-        throw error;
+    const body = req.body || {};
+    const result = await validateAlbum(body, id);
+    const error = validateCover(req.file, Boolean(id));
+    if (error) {
+        result.errors.push(error);
     }
-    // Remove the unused new cover when the album was deleted or its cover changed.
-    if (!updated) {
-        if (filename) await removeCover(filename);
-        return showAlbumErrors(req, res, ['El álbum ha cambiado o ya no existe. Vuelve a abrir el formulario.'], 409);
+    if (result.errors.length > 0) {
+        return showAlbumErrors(req, res, result.errors);
     }
-    const messages = [isEditing
-        ? 'Los cambios del álbum se han guardado correctamente.'
-        : 'El álbum se ha añadido al catálogo correctamente.'];
-    // Delete the old cover only after the replacement has been saved successfully.
-    if (isEditing && filename) {
-        try {
-            await removeCover(previousAlbum.cover_image);
-        } catch (error) {
-            console.error(error);
-            messages.push('La portada nueva está guardada, pero no se pudo eliminar el archivo anterior.');
-        }
+
+    const saved = await storeAlbum(result.album, previous, req.file, body.remove_cover === 'yes');
+    if (saved.error) {
+        return showAlbumErrors(req, res, [saved.error]);
     }
     return redirectToConfirmation(res, {
-        pageTitle: isEditing ? 'Álbum actualizado' : 'Álbum creado',
-        messages: messages,
-        returnUrl: '/albums/' + id,
+        pageTitle: 'Álbum guardado',
+        messages: ['El álbum se ha guardado correctamente.'],
+        returnUrl: '/albums/' + saved.id,
         returnLabel: 'Ver álbum'
     });
 }

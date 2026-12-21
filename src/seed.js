@@ -1,28 +1,24 @@
-import { readFile } from 'node:fs/promises';
-import { ObjectId } from 'mongodb';
-import { isCatalogueEmpty, insertDemoAlbums, getAlbumCoverNames } from './albums.js';
-import { copyDemoImages } from './uploads.js';
+import fs from 'node:fs/promises';
+import { initializeAlbums, getDemoCovers } from './albums.js';
+import { UPLOADS_FOLDER, safeFilename } from './uploads.js';
 
 export async function initializeDemoData() {
-    const contents = await readFile('./data/albums.json', 'utf8');
-    const demoAlbums = JSON.parse(contents);
+    const data = await fs.readFile('./data/albums.json', 'utf8');
+    const albums = JSON.parse(data);
+    const covers = await getDemoCovers(albums);
 
-    // Keep existing records and restore only the demo covers still in use.
-    if (!await isCatalogueEmpty()) {
-        const covers = await getAlbumCoverNames();
-        const usedDemoAlbums = demoAlbums.filter(album => covers.includes(album.cover_image));
-        await copyDemoImages(usedDemoAlbums);
-        console.log('Existing catalogue preserved.');
-        return;
-    }
-
-    await copyDemoImages(demoAlbums);
-    // MongoDB assigns album IDs. Embedded reviews need their own IDs.
-    for (const album of demoAlbums) {
-        for (const review of album.reviews) {
-            review._id = new ObjectId();
+    // Check the source files before copying. Keep all existing uploads.
+    await fs.mkdir(UPLOADS_FOLDER, { recursive: true });
+    for (const album of covers) {
+        const name = album.cover_image;
+        if (!safeFilename(name)) {
+            throw new Error('Invalid demo cover filename');
         }
+        await fs.access('./data/images/' + name);
     }
-    await insertDemoAlbums(demoAlbums);
-    console.log(`Loaded ${demoAlbums.length} demo albums into MongoDB.`);
+    for (const album of covers) {
+        const name = album.cover_image;
+        await fs.cp('./data/images/' + name, UPLOADS_FOLDER + '/' + name, { force: false });
+    }
+    await initializeAlbums(albums);
 }

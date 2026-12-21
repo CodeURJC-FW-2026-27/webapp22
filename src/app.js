@@ -5,7 +5,6 @@ import bodyParser from 'body-parser';
 import router from './router.js';
 import { handleError } from './errors.js';
 import { defaultModel } from './defaultModel.js';
-import { connectDatabase, closeDatabase } from './albums.js';
 import { initializeDemoData } from './seed.js';
 import { UPLOADS_FOLDER } from './uploads.js';
 
@@ -24,12 +23,5 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.use('/', router);
 app.use(handleError);
 
-try {
-    await connectDatabase();
-    await initializeDemoData();
-    app.listen(3000, () => console.log('Web ready in http://localhost:3000/'));
-} catch (error) {
-    console.error('Application startup failed:', error.message);
-    await closeDatabase();
-    process.exitCode = 1;
-}
+await initializeDemoData();
+app.listen(3000, () => console.log('Web ready at http://localhost:3000/'));
