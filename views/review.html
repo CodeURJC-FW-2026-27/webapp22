@@ -1,0 +1,34 @@
+<article class="review-item">
+    <table>
+        <tr>
+            <th scope="row"><strong>Título:</strong></th>
+            <td>{{review.review_title}}</td>
+        </tr>
+        <tr>
+            <th scope="row"><strong>Nombre:</strong></th>
+            <td>{{review.nickname}}</td>
+        </tr>
+        <tr>
+            <th scope="row"><strong>Fecha:</strong></th>
+            <td>{{displayDate}}</td>
+        </tr>
+        <tr>
+            <th scope="row"><strong>Opinión:</strong></th>
+            <td>{{review.opinion}}</td>
+        </tr>
+        <tr>
+            <th scope="row"><strong>Valoración:</strong></th>
+            <td>{{review.rating}}★</td>
+        </tr>
+    </table>
+    <div class="review-actions">
+        <form class="delete-review m-0"
+            action="/albums/{{albumId}}/reviews/{{review._id}}/delete" method="post">
+            <button class="button" type="submit">Borrar {{>spinner}}</button>
+        </form>
+        <button class="button edit-review" type="button">Editar</button>
+    </div>
+</article>
+<div class="review-item editor" hidden>
+    {{>review-form}}
+</div>

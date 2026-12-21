@@ -1,7 +1,11 @@
 import { request, showDialog, setBusy } from './common.js';
+import { watchFields, saveForm, clearErrors } from './forms.js';
 
 const albumDeleteForm = document.getElementById('delete-album');
 const confirmDelete = document.getElementById('confirm-delete');
+const reviews = document.getElementById('reviews');
+const empty = document.getElementById('empty');
+const newReview = document.getElementById('new-review');
 
 // Show the confirmation only on the first visit after saving the album.
 try {
@@ -38,3 +42,54 @@ confirmDelete.onclick = async function () {
     }
 };
 
+async function saveReview(form, item) {
+    const html = await saveForm(form);
+    if (!html) {
+        return;
+    }
+    if (!item) {
+        item = document.createElement('div');
+        item.classList.add('col-lg-6', 'col-12', 'review');
+        reviews.appendChild(item);
+        form.reset();
+        clearErrors(form);
+        empty.hidden = true;
+    }
+    // Only this card changes. Other open editors keep their unsaved text.
+    item.innerHTML = html;
+    connectReview(item);
+    showDialog('Reseña guardada', 'La lista de reseñas se ha actualizado.');
+}
+
+// New and existing cards use the same controls.
+function connectReview(item) {
+    const article = item.getElementsByTagName('article')[0];
+    const editor = item.getElementsByClassName('editor')[0];
+    const form = item.getElementsByClassName('review-form')[0];
+    watchFields(form);
+
+    item.getElementsByClassName('edit-review')[0].onclick = function () {
+        article.hidden = true;
+        editor.hidden = false;
+    };
+    item.getElementsByClassName('cancel')[0].onclick = function () {
+        form.reset();
+        clearErrors(form);
+        editor.hidden = true;
+        article.hidden = false;
+    };
+    form.onsubmit = function (event) {
+        event.preventDefault();
+        saveReview(form, item);
+    };
+
+}
+
+watchFields(newReview);
+newReview.onsubmit = function (event) {
+    event.preventDefault();
+    saveReview(newReview);
+};
+for (const item of reviews.getElementsByClassName('review')) {
+    connectReview(item);
+}

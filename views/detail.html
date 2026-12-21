@@ -19,7 +19,6 @@
                         <h1 class="album-title">{{album_title}}</h1>
                         <div class="price">{{displayPrice}}€</div>
                         <div lang="es">{{description}}</div>
-                        <p></p>
                         <div class="album-meta">Artista: {{artist}}</div>
                         <div class="album-meta">Formato: {{displayFormat}}</div>
                         <p class="release-date">Fecha de lanzamiento: {{displayReleaseDate}}</p>
@@ -38,54 +37,20 @@
             </div>
         </div>
         <div class="container-fluid">
-            <div class="row">
-                <!-- Render each embedded review with its own edit and delete actions. -->
-                {{#reviews}}
-                <div class="col-lg-6 col-12" lang="es">
-                    <article class="review-item">
-                        <table>
-                            <tr>
-                                <th scope="row"><strong>Título:</strong></th>
-                                <td>{{review_title}}</td>
-                            </tr>
-                            <tr>
-                                <th scope="row"><strong>Nombre:</strong></th>
-                                <td>{{nickname}}</td>
-                            </tr>
-                            <tr>
-                                <th scope="row"><strong>Fecha:</strong></th>
-                                <td>{{displayDate}}</td>
-                            </tr>
-                            <tr>
-                                <th scope="row"><strong>Opinión:</strong></th>
-                                <td>{{opinion}}</td>
-                            </tr>
-                            <tr>
-                                <th scope="row"><strong>Valoración:</strong></th>
-                                <td>{{rating}}★</td>
-                            </tr>
-                        </table>
-                        <div class="review-actions">
-                            <form action="/albums/{{albumId}}/reviews/{{_id}}/delete" method="post" class="m-0">
-                                <button class="button" type="submit">Borrar</button>
-                            </form>
-                            <a class="button" href="/albums/{{albumId}}/reviews/{{_id}}/edit">Editar</a>
-                        </div>
-                    </article>
+            <div class="row" id="reviews">
+                {{#cards}}
+                <div class="col-lg-6 col-12 review">
+                    {{>review}}
                 </div>
-                {{/reviews}}
-                <!-- Show an empty state when this album has no reviews. -->
-                {{^reviews}}
-                <div class="col-12">
-                    <p class="text-center">Este álbum todavía no tiene reseñas.</p>
-                </div>
-                {{/reviews}}
+                {{/cards}}
             </div>
+            <p class="text-center" id="empty" {{#hasReviews}}hidden{{/hasReviews}}>
+                Este álbum todavía no tiene reseñas.
+            </p>
         </div>
         {{/album}}
     </main>
     {{>footer}}
     <script type="module" src="/js/detail.js"></script>
 </body>
-
 </html>
