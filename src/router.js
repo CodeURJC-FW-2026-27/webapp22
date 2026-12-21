@@ -1,6 +1,9 @@
 import { albumFormats } from './formats.js';
 import express from 'express';
-import { countAlbums, getAlbumsPage, getAlbum, createAlbumFilter, addAlbum, updateAlbum, deleteAlbum, addReview, updateReview, deleteReview } from './albums.js';
+import * as albums from './albums.js';
+import * as views from './viewModels.js';
+import { readText } from '../public/js/rules.js';
+import { getAlbum, addAlbum, updateAlbum, deleteAlbum, addReview, updateReview, deleteReview } from './albums.js';
 
 import { validateAlbum, validateReview } from './validation.js';
 import { albumRules, dateRules } from '../public/js/rules.js';
@@ -42,35 +45,35 @@ router.get('/confirmacion', (req, res) => {
     res.render('confirmation', confirmationData);
 });
 
-// Render the full page once, then send only the next cards.
-router.get('/', showCatalogue);
-router.get('/catalogue', showCatalogue);
-
-async function showCatalogue(req, res) {
-    const pageSize = 6;
-    const filter = createAlbumFilter(res.locals.searchTitle, res.locals.selectedFormat);
-    // Only the AJAX route accepts a page number.
-    let page = 1;
-    if (req.path === '/catalogue') {
-        page = Number(req.query.page);
-        if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(page * pageSize)) {
-            return res.status(400).send('Página no válida.');
-        }
-    }
-    const albums = await getAlbumsPage(page, pageSize, filter);
-    for (const album of albums) prepareAlbumDisplay(album);
-
-    if (req.path === '/catalogue') {
-        return res.render('album-cards', { albums });
-    }
-    const total = await countAlbums(filter);
-    res.render('index', { albums, total });
+// Catalogue. Send a full page first and just the cards on later requests.
+function firstPage(req, res) {
+    return showCatalogue(res, 1, true);
 }
 
-// Redirect the old static detail address to the catalogue.
-router.get('/detail', (req, res) => {
-    res.redirect('/');
+router.get('/', firstPage);
+router.get('/detail', firstPage);
+
+router.get('/catalogue', (req, res) => {
+    const page = readText(req.query.page);
+    if (!/^[1-9][0-9]{0,8}$/.test(page)) {
+        return res.status(400).send('Página no válida.');
+    }
+    return showCatalogue(res, Number(page), false);
 });
+
+async function showCatalogue(res, page, fullPage) {
+    const filter = albums.createAlbumFilter(res.locals.searchTitle, res.locals.selectedFormat);
+    const records = await albums.getAlbumsPage(page, filter);
+    for (const album of records) {
+        views.prepareCard(album);
+    }
+    if (fullPage) {
+        const total = await albums.countAlbums(filter);
+        res.render('index', { albums: records, total: total });
+    } else {
+        res.render('album-cards', { albums: records });
+    }
+}
 
 // Load one album and prepare its reviews for the detail page.
 router.get('/albums/:id', async (req, res) => {
@@ -78,7 +81,7 @@ router.get('/albums/:id', async (req, res) => {
 
     if (!album) return showMissingAlbum(res);
 
-    prepareAlbumDisplay(album);
+    views.prepareCard(album);
     album.displayFormat = albumFormats.find(format => format.value === album.format)?.label || album.format;
     album.displayReleaseDate = formatDate(album.release_date);
 
@@ -217,34 +220,17 @@ router.post('/albums/:id/delete', async (req, res) => {
     });
 });
 
-// Show an empty album form with vinyl selected by default.
 router.get('/new-element', (req, res) => {
-    showAlbumForm(res);
+    res.render('new-element', views.albumForm());
 });
 
-// Load an existing album into the shared form.
 router.get('/albums/:id/edit', async (req, res) => {
-    const album = await getAlbum(req.params.id);
-    if (!album) return showMissingAlbum(res);
-    showAlbumForm(res, album);
+    const album = await albums.getAlbum(req.params.id);
+    if (!album) {
+        return showMissingAlbum(res);
+    }
+    res.render('new-element', views.albumForm(album));
 });
-
-// Reuse one album form, with existing values when editing.
-function showAlbumForm(res, album = { format: 'vinyl' }) {
-    const isEditing = Boolean(album._id);
-    // Mark the selected format without changing the shared format list.
-    const formFormats = albumFormats.map(format => ({
-        ...format, isSelected: format.value === album.format
-    }));
-    res.render('new-element', {
-        rules: albumRules, dateRules: dateRules, album: album, albumFormats: formFormats,
-        isEditing: isEditing,
-        pageTitle: isEditing ? 'Editar álbum' : 'Añadir un nuevo álbum',
-        formAction: isEditing ? '/albums/' + album._id + '/edit' : '/albums',
-        cancelUrl: isEditing ? '/albums/' + album._id : '/',
-        currentCoverUrl: isEditing ? '/uploads/' + encodeURIComponent(album.cover_image) : ''
-    });
-}
 
 // Multer reads multipart data before saving; its error handler runs on upload failures.
 router.post('/albums', receiveCover, saveAlbum, handleCoverError);
@@ -329,12 +315,6 @@ function showMissingAlbum(res) {
         returnUrl: '/',
         returnLabel: 'Volver al catálogo'
     });
-}
-
-// Add view-only price and cover URL fields without writing them to MongoDB.
-function prepareAlbumDisplay(album) {
-    album.displayPrice = album.record_price.toFixed(2);
-    album.coverUrl = '/uploads/' + encodeURIComponent(album.cover_image);
 }
 
 // Display a stored YYYY-MM-DD date as DD/MM/YYYY.

@@ -24,15 +24,40 @@ export async function insertDemoAlbums(demoAlbums) {
     await albums.insertMany(demoAlbums);
 }
 
-export async function countAlbums(filter = {}) {
+// Treat characters such as the dots in P.E.K.E. as ordinary text.
+function escapeTitle(title) {
+    const special = '.*+?^${}()|[]\\';
+    let result = '';
+    for (const character of title) {
+        if (special.indexOf(character) !== -1) {
+            result += '\\';
+        }
+        result += character;
+    }
+    return result;
+}
+
+export function createAlbumFilter(title, format) {
+    const filter = {};
+    if (title) {
+        filter.album_title = { $regex: escapeTitle(title), $options: 'i' };
+    }
+    if (format) {
+        filter.format = format;
+    }
+    return filter;
+}
+
+export async function countAlbums(filter) {
     return await albums.countDocuments(filter);
 }
 
-// Sort before skipping to keep a stable order across pages.
-export async function getAlbumsPage(page, pageSize, filter = {}) {
+export async function getAlbumsPage(page, filter) {
+    const pageSize = 6;
+    const first = (page - 1) * pageSize;
     return await albums.find(filter)
         .sort({ _id: 1 })
-        .skip((page - 1) * pageSize)
+        .skip(first)
         .limit(pageSize)
         .toArray();
 }
@@ -44,33 +69,9 @@ export async function getAlbum(id) {
     return await albums.findOne({ _id: new ObjectId(id) });
 }
 
-// Escape special characters so the title is treated as plain text.
-export function createAlbumFilter(title, format) {
-    const filter = {};
-    if (title) {
-        let escapedTitle = '';
-        const specialCharacters = '.*+?^${}()|[]\\';
-        for (const character of title) {
-            if (specialCharacters.includes(character)) {
-                escapedTitle += '\\';
-            }
-            escapedTitle += character;
-        }
-        filter.album_title = { $regex: escapedTitle, $options: 'i' };
-    }
-    if (format) {
-        filter.format = format;
-    }
-    return filter;
-}
-
-// Exclude the current album when checking an edit.
-export async function albumTitleExists(title, currentId = '') {
-    const filter = { album_title: title };
-    if (typeof currentId === 'string' && ObjectId.isValid(currentId)) {
-        filter._id = { $ne: new ObjectId(currentId) };
-    }
-    return await albums.findOne(filter) !== null;
+export async function albumTitleExists(title, currentId) {
+    const album = await albums.findOne({ album_title: title });
+    return album !== null && album._id.toString() !== currentId;
 }
 
 export async function addAlbum(album) {
