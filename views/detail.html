@@ -12,7 +12,7 @@
         <div class="container-fluid detail-layout">
             <div class="row">
                 <div class="col-lg-6 col-12 detail-cover">
-                    <img alt="Portada de {{album_title}}" src="{{coverUrl}}">
+                    {{>cover}}
                 </div>
                 <div class="col-lg-6 col-12 m-auto">
                     <div class="album-details text-center">
@@ -85,6 +85,7 @@
         {{/album}}
     </main>
     {{>footer}}
+    <script type="module" src="/js/detail.js"></script>
 </body>
 
 </html>

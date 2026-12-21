@@ -6,7 +6,7 @@ import { readText } from '../public/js/rules.js';
 import { getAlbum, deleteAlbum, deleteReview } from './albums.js';
 
 import { validateAlbum, validateReview } from './validation.js';
-import { albumRules, dateRules } from '../public/js/rules.js';
+import { dateRules } from '../public/js/rules.js';
 
 import { receiveCover, validateCover, removeCover } from './uploads.js';
 import { storeAlbum } from './albumStorage.js';
@@ -225,6 +225,12 @@ router.get('/albums/:id/edit', async (req, res) => {
     res.render('new-element', views.albumForm(album));
 });
 
+router.get('/check-title', async (req, res) => {
+    const title = readText(req.query.title);
+    const exists = await albums.albumTitleExists(title, req.query.id);
+    res.json({ exists });
+});
+
 // Creation and editing use the same upload and validation code.
 router.post('/albums', receiveCover, saveAlbum);
 router.post('/albums/:id/edit', receiveCover, saveAlbum);
@@ -235,7 +241,7 @@ async function saveAlbum(req, res) {
     if (id) {
         previous = await albums.getAlbum(id);
         if (!previous) {
-            return showMissingAlbum(res);
+            return missingAlbum(res);
         }
     }
 
@@ -246,29 +252,14 @@ async function saveAlbum(req, res) {
         result.errors.push(error);
     }
     if (result.errors.length > 0) {
-        return showAlbumErrors(req, res, result.errors);
+        return res.status(400).send(result.errors.join('\n'));
     }
 
     const saved = await storeAlbum(result.album, previous, req.file, body.remove_cover === 'yes');
     if (saved.error) {
-        return showAlbumErrors(req, res, [saved.error]);
+        return res.status(409).send(saved.error);
     }
-    return redirectToConfirmation(res, {
-        pageTitle: 'Álbum guardado',
-        messages: ['El álbum se ha guardado correctamente.'],
-        returnUrl: '/albums/' + saved.id,
-        returnLabel: 'Ver álbum'
-    });
-}
-
-// Show album errors and a return link to the create or edit form.
-function showAlbumErrors(req, res, messages, status = 400) {
-    return redirectToError(res, {
-        pageTitle: 'No se pudo guardar el álbum',
-        messages: messages,
-        returnUrl: req.params.id ? '/albums/' + encodeURIComponent(req.params.id) + '/edit' : '/new-element',
-        returnLabel: 'Volver al formulario'
-    });
+    res.status(id ? 200 : 201).send('/albums/' + saved.id);
 }
 
 // Handle both invalid IDs and albums that no longer exist.
@@ -279,6 +270,10 @@ function showMissingAlbum(res) {
         returnUrl: '/',
         returnLabel: 'Volver al catálogo'
     });
+}
+
+function missingAlbum(res) {
+    res.status(404).send('El álbum no existe.');
 }
 
 // Display a stored YYYY-MM-DD date as DD/MM/YYYY.

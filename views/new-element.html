@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
 
-
 {{>head}}
 
 <body>
@@ -11,81 +10,96 @@
             <div class="row mb-5">
                 <div class="col-12 text-center">
                     <h1 class="page-title">{{pageTitle}}</h1>
-                    <p class="page-subtitle">{{#isEditing}}Modifica los datos del
-                        álbum{{/isEditing}}{{^isEditing}}Rellena el formulario para añadir un nuevo álbum{{/isEditing}}
+                    <p class="page-subtitle">
+                        {{#isEditing}}Modifica los datos del álbum{{/isEditing}}
+                        {{^isEditing}}Rellena el formulario para añadir un nuevo álbum{{/isEditing}}
                     </p>
                 </div>
             </div>
             <div class="form-panel">
                 <!-- Reuse this form for creation and editing; multipart encoding includes the cover file. -->
-                <form class="form-surface" id="album-form" action="{{formAction}}" method="post"
+                <form class="form-surface" id="album-form" novalidate
+                    data-check="/check-title" data-id="{{album._id}}" action="{{formAction}}" method="post"
                     enctype="multipart/form-data">
                     <div class="row mb-3">
                         <div class="col-12">
                             <!-- Existing values fill the form; shared rules provide browser validation. -->
                             <label class="form-label" for="album-title">Álbum</label>
-                            <input class="form-control" id="album-title" name="album_title"
+                            <input class="form-control field title-field" id="album-title" name="album_title"
                                 value="{{album.album_title}}" placeholder="Título del álbum" required
-                                pattern="{{rules.titlePattern}}" title="Empieza el título con una letra mayúscula."
+                                pattern="{{rules.titlePattern}}"
+                                title="Empieza el título con una letra mayúscula."
                                 type="text">
+                            <div id="album-title-error" class="invalid-feedback" aria-live="polite"></div>
                         </div>
                     </div>
                     <div class="row mb-3">
                         <div class="col-12 col-md-6">
                             <label class="form-label" for="record-price">Precio</label>
-                            <input class="form-control" id="record-price" min="{{rules.priceMin}}"
+                            <input class="form-control field" id="record-price" min="{{rules.priceMin}}"
                                 max="{{rules.priceMax}}" name="record_price" value="{{album.record_price}}"
                                 placeholder="Precio del álbum" required step="0.01" type="number">
+                            <div id="record-price-error" class="invalid-feedback" aria-live="polite"></div>
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label" for="artist">Artista</label>
-                            <input class="form-control" id="artist" name="artist" value="{{album.artist}}"
+                            <input class="form-control field" id="artist" name="artist" value="{{album.artist}}"
                                 placeholder="Nombre del artista" required type="text">
+                            <div id="artist-error" class="invalid-feedback" aria-live="polite"></div>
                         </div>
                     </div>
                     <div class="row mb-3">
                         <div class="col-12">
-                            <!-- A cover is required for creation; leaving it empty while editing preserves the current cover. -->
                             <label class="form-label" for="cover-image">Portada</label>
-                            <input accept="image/png,image/jpeg,image/gif,image/webp" class="form-control"
-                                id="cover-image" name="cover_image" {{^isEditing}}required{{/isEditing}} type="file"
-                                aria-describedby="cover-help">
-                            <p id="cover-help" class="form-text">PNG, JPEG, GIF o WebP. Máximo 5 MiB. {{#isEditing}}Deja
-                                este campo vacío para conservar la portada actual.{{/isEditing}}</p>
-                            {{#isEditing}}
-                            <img src="{{currentCoverUrl}}" alt="Portada actual de {{album.album_title}}"
-                                class="img-thumbnail mb-3" width="160">
-                            {{/isEditing}}
+                            <div id="drop-area">
+                                <p>Arrastra aquí una imagen o selecciónala en tu equipo.</p>
+                                <input accept="{{imageTypes}}" class="form-control field"
+                                    id="cover-image" name="cover_image" type="file"
+                                    {{^isEditing}}required{{/isEditing}}>
+                                <div id="cover-image-error" class="invalid-feedback" aria-live="polite"></div>
+                                <p class="form-text">PNG, JPEG, GIF o WebP. {{coverSizeMessage}}</p>
+                                <input type="hidden" id="remove-flag" name="remove_cover" value="no">
+                                <div id="preview" {{^currentCoverUrl}}hidden{{/currentCoverUrl}}>
+                                    <img id="cover-preview"
+                                        {{#currentCoverUrl}}src="{{currentCoverUrl}}"{{/currentCoverUrl}}
+                                        alt="Vista previa" class="img-thumbnail" width="160">
+                                    <button type="button" class="button" id="remove-cover">Quitar portada</button>
+                                </div>
+                            </div>
                         </div>
                         <div class="col-12">
                             <label class="form-label" for="release-date">Fecha de lanzamiento</label>
-                            <input class="form-control" id="release-date" name="release_date"
+                            <input class="form-control field" id="release-date" name="release_date"
                                 value="{{album.release_date}}" min="{{dateRules.min}}" max="{{dateRules.max}}"
                                 required type="date">
+                            <div id="release-date-error" class="invalid-feedback" aria-live="polite"></div>
                         </div>
                     </div>
                     <div class="row mb-3">
                         <div class="col-12">
                             <label class="form-label" for="description">Descripción</label>
-                            <textarea class="form-control" id="description" name="description"
+                            <textarea class="form-control field" id="description" name="description"
                                 placeholder="Descripción del álbum" minlength="{{rules.descriptionMin}}"
-                                maxlength="{{rules.descriptionMax}}" required rows="4">{{album.description}}</textarea>
+                                maxlength="{{rules.descriptionMax}}"
+                                required rows="4">{{album.description}}</textarea>
+                            <div id="description-error" class="invalid-feedback" aria-live="polite"></div>
                         </div>
                         <div class="col-12">
                             <label class="form-label" for="format">Formato</label>
-                            <select class="form-select" id="format" name="format" required>
+                            <select class="form-select field" id="format" name="format" required>
                                 <!-- List the allowed formats and select the current album format. -->
                                 {{#albumFormats}}
                                 <option value="{{value}}" {{#isSelected}}selected{{/isSelected}}>{{label}}</option>
                                 {{/albumFormats}}
                             </select>
+                            <div id="format-error" class="invalid-feedback" aria-live="polite"></div>
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-12 d-flex justify-content-between gap-2 flex-wrap">
                             <!-- Return to the album or catalogue without submitting changes. -->
                             <a class="button" href="{{cancelUrl}}">Cancelar</a>
-                            <button class="button" type="submit">Guardar</button>
+                            <button class="button save" type="submit">Guardar {{>spinner}}</button>
                         </div>
                     </div>
                 </form>
@@ -93,6 +107,7 @@
         </div>
     </main>
     {{>footer}}
+    <script type="module" src="/js/album.js"></script>
 </body>
 
 </html>

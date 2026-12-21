@@ -1,0 +1,114 @@
+import { request, showDialog, setBusy } from './common.js';
+import { fieldError, coverError } from './rules.js';
+
+function showError(field, message) {
+    if (message) {
+        field.classList.add('is-invalid');
+    } else {
+        field.classList.remove('is-invalid');
+    }
+    document.getElementById(field.id + '-error').textContent = message;
+}
+
+export function validateField(field) {
+    let message = '';
+    if (field.type === 'file') {
+        const image = field.files[0];
+        if (image) {
+            message = coverError(image.type, image.size);
+        } else if (field.required) {
+            message = 'La portada es obligatoria.';
+        }
+    } else {
+        message = fieldError(field.name, field.value);
+        if (!message && !field.validity.valid) {
+            message = field.validationMessage;
+        }
+    }
+    showError(field, message);
+    return message === '';
+}
+
+export function clearErrors(form) {
+    for (const field of form.getElementsByClassName('field')) {
+        showError(field, '');
+    }
+}
+
+// Ignore a late response if the user has already changed the title.
+async function checkTitle(form, field, submitting) {
+    const title = field.value.trim();
+    const params = new URLSearchParams({ title: title, id: form.dataset.id });
+    try {
+        const response = await request(form.dataset.check + '?' + params);
+        const result = await response.json();
+        if (field.value.trim() !== title) {
+            return false;
+        }
+        if (result.exists) {
+            const message = field.name === 'album_title'
+                ? 'Ya existe un álbum con este título.'
+                : 'Ya existe una reseña con este título en este álbum.';
+            showError(field, message);
+            return false;
+        }
+        showError(field, '');
+        return true;
+    } catch (error) {
+        if (field.value.trim() === title) {
+            showError(field, 'No se pudo comprobar el título. Vuelve a intentarlo.');
+            if (submitting) {
+                showDialog('No se pudo guardar', error.message);
+            }
+        }
+        return false;
+    }
+}
+
+export function watchFields(form) {
+    form.addEventListener('input', function (event) {
+        const field = event.target;
+        const isTitle = field.name === 'album_title' || field.name === 'review_title';
+        if (validateField(field) && isTitle) {
+            checkTitle(form, field, false);
+        }
+    });
+}
+
+async function validateForm(form) {
+    let valid = true;
+    const title = form.getElementsByClassName('title-field')[0];
+    for (const field of form.getElementsByClassName('field')) {
+        if (field !== title && !validateField(field)) {
+            valid = false;
+        }
+    }
+    if (validateField(title)) {
+        const available = await checkTitle(form, title, true);
+        return valid && available;
+    }
+    return false;
+}
+
+export async function saveForm(form) {
+    const button = form.getElementsByClassName('save')[0];
+    if (button.disabled) {
+        return;
+    }
+    setBusy(button, true);
+    try {
+        // Keep the submitted values together while the title check is pending.
+        const data = new FormData(form);
+        if (!await validateForm(form)) {
+            return;
+        }
+        // Multer accepts multipart data. Body-parser reads URL-encoded reviews.
+        const body = form.id === 'album-form' ? data : new URLSearchParams(data);
+        const response = await request(form.action, { method: 'POST', body: body });
+        return await response.text();
+    } catch (error) {
+        showDialog('No se pudo guardar', error.message);
+    } finally {
+        setBusy(button, false);
+    }
+}
