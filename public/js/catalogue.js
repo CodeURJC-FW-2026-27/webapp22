@@ -38,6 +38,10 @@ async function loadMoreAlbums() {
     try {
         const response = await sendAjaxRequest('/catalogue?' + filters + '&page=' + nextPage);
         const cardsHtml = await response.text();
+        const remainingSpinnerTime = minimumSpinnerDuration - (Date.now() - spinnerShownAt);
+        if (remainingSpinnerTime > 0) {
+            await new Promise(resolve => setTimeout(resolve, remainingSpinnerTime));
+        }
         if (cardsHtml.trim()) {
             albumList.innerHTML += cardsHtml;
             nextPage++;
@@ -55,8 +59,6 @@ async function loadMoreAlbums() {
         loadingSpinner.hidden = true;
         loadingAlbums = false;
     }
-    // A tall window may still have room for more cards.
-    loadMoreAlbums();
 }
 
 retryButton.onclick = function () {
@@ -64,5 +66,3 @@ retryButton.onclick = function () {
     loadMoreAlbums();
 };
 window.addEventListener('scroll', loadMoreAlbums);
-window.addEventListener('resize', loadMoreAlbums);
-loadMoreAlbums();
