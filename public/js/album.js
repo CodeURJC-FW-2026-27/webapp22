@@ -7,10 +7,10 @@ const previewContainer = document.getElementById('preview');
 const coverPreviewImage = document.getElementById('cover-preview');
 const dropArea = document.getElementById('drop-area');
 const removeCoverFlag = document.getElementById('remove-flag');
-const originalCover = coverPreviewImage.src;
+const originalCoverUrl = coverPreviewImage.src;
 let previewUrl = '';
 
-function releasePreview() {
+function revokePreviewUrl() {
     if (previewUrl) {
         URL.revokeObjectURL(previewUrl);
         previewUrl = '';
@@ -19,17 +19,17 @@ function releasePreview() {
 
 // [P3-06] Preview the selected cover image before saving the album.
 function showCover() {
-    releasePreview();
+    revokePreviewUrl();
     removeCoverFlag.value = 'no';
     const file = coverInput.files[0];
     const valid = validateField(coverInput);
-    previewContainer.hidden = !file && !originalCover;
+    previewContainer.hidden = !file && !originalCoverUrl;
     coverPreviewImage.hidden = !valid;
     if (file && valid) {
         previewUrl = URL.createObjectURL(file);
         coverPreviewImage.src = previewUrl;
-    } else if (originalCover) {
-        coverPreviewImage.src = originalCover;
+    } else if (originalCoverUrl) {
+        coverPreviewImage.src = originalCoverUrl;
     }
 }
 
@@ -56,7 +56,7 @@ dropArea.addEventListener('drop', function (event) {
 // The original file stays on the server until the edit is saved.
 // [P3-07] [P3-10] Clear the selected image and mark the existing cover for removal on save.
 document.getElementById('remove-cover').onclick = function () {
-    releasePreview();
+    revokePreviewUrl();
     coverInput.value = '';
     previewContainer.hidden = true;
     removeCoverFlag.value = 'yes';

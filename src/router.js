@@ -29,7 +29,7 @@ async function showCatalogue(res, page, fullPage) {
     const filter = albums.createAlbumFilter(res.locals.searchTitle, res.locals.selectedFormat);
     const albumPage = await albums.getAlbumsPage(page, filter);
     for (const album of albumPage) {
-        views.prepareAlbumCard(album);
+        views.setAlbumDisplayFields(album);
     }
     if (fullPage) {
         const total = await albums.countAlbums(filter);

@@ -30,6 +30,9 @@ app.use(function (error, req, res, next) {
     if (error.code === 'LIMIT_FILE_SIZE') {
         return res.status(400).send(coverSizeMessage);
     }
+    if (error.code === 'LIMIT_FIELD_COUNT') {
+        return res.status(400).send('El formulario envía más campos de los previstos.');
+    }
     if (error.status === 413) {
         return res.status(413).send('Los datos enviados superan el tamaño permitido.');
     }

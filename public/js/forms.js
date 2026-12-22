@@ -2,7 +2,7 @@ import { sendAjaxRequest, showDialog, setButtonLoading } from './common.js';
 import { fieldError, coverError, optionalFields } from './rules.js';
 
 // [P3-03] [P3-12] [P3-23] Use Bootstrap to show validation errors below each field on the client.
-function showFieldError(field, message) {
+function setFieldError(field, message) {
     if (message) {
         field.classList.add('is-invalid');
     } else {
@@ -29,13 +29,13 @@ export function validateField(field) {
             message = field.validationMessage;
         }
     }
-    showFieldError(field, message);
+    setFieldError(field, message);
     return message === '';
 }
 
 export function clearErrors(form) {
     for (const field of form.getElementsByClassName('field')) {
-        showFieldError(field, '');
+        setFieldError(field, '');
     }
 }
 
@@ -63,14 +63,14 @@ async function checkTitleAvailability(form, field, submitting) {
             return false;
         }
         if (duplicate) {
-            showFieldError(field, duplicateTitleMessage(field));
+            setFieldError(field, duplicateTitleMessage(field));
             return false;
         }
-        showFieldError(field, '');
+        setFieldError(field, '');
         return true;
     } catch (error) {
         if (field.value.trim() === title) {
-            showFieldError(field, 'No se pudo comprobar el título. Vuelve a intentarlo.');
+            setFieldError(field, 'No se pudo comprobar el título. Vuelve a intentarlo.');
             if (submitting) {
                 showDialog('No se pudo guardar', error.message);
             }
@@ -127,6 +127,10 @@ export async function validateAndSubmitForm(form) {
     if (saveButton.disabled) {
         return;
     }
+    const cancelButton = form.getElementsByClassName('cancel')[0];
+    if (cancelButton) {
+        cancelButton.disabled = true;
+    }
     setButtonLoading(saveButton, true);
     try {
         // Keep the submitted values together while the title check is pending.
@@ -144,5 +148,8 @@ export async function validateAndSubmitForm(form) {
         showDialog('No se pudo guardar', error.message);
     } finally {
         setButtonLoading(saveButton, false);
+        if (cancelButton) {
+            cancelButton.disabled = false;
+        }
     }
 }
