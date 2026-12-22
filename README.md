@@ -329,5 +329,19 @@ npm run watch
 5. [views/index.html](https://github.com/CodeURJC-FW-2026-27/webapp22/blob/main/views/index.html)
 
 #### Cristóbal Justo Rustarazo
+*Tareas realizadas:* Desarrollé las reglas y modelos compartidos de validación, la separación de vistas y la paginación de álbumes filtrados. Implementé el guardado AJAX de álbumes y portadas, el borrado AJAX de reseñas y la mejora responsive de los formularios, detalles y feedback visual.
 
+*Cinco commits más significativos:*
+1. [Share field validation and format in all the application](https://github.com/CodeURJC-FW-2026-27/webapp22/commit/90d4f454447a27942951b0f5560295990bad896b)
+2. [Separate view paginate filtered albums](https://github.com/CodeURJC-FW-2026-27/webapp22/commit/f65d04e25db6a687c022afd65e610176063549d0)
+3. [Validate and save albums with ajax and cover previews](https://github.com/CodeURJC-FW-2026-27/webapp22/commit/5253eaa74267492035338c7c9a9b83b98cfe6fa3)
+4. [Delete reviews with ajax and drop old result pages](https://github.com/CodeURJC-FW-2026-27/webapp22/commit/5a6f0115eedeff3c357142be5431d05e82592b4c)
+5. [Upgrade responsive layouts details,cover panels and form feedback](https://github.com/CodeURJC-FW-2026-27/webapp22/commit/59f123b281ec14d36e25694a4e412e9dbd426c97)
+
+*Cinco ficheros con mayor participación:*
+1. [src/router.js](https://github.com/CodeURJC-FW-2026-27/webapp22/blob/main/src/router.js)
+2. [src/validation.js](https://github.com/CodeURJC-FW-2026-27/webapp22/blob/main/src/validation.js)
+3. [public/js/forms.js](https://github.com/CodeURJC-FW-2026-27/webapp22/blob/main/public/js/forms.js)
+4. [public/js/rules.js](https://github.com/CodeURJC-FW-2026-27/webapp22/blob/main/public/js/rules.js)
+5. [public/styles/style.css](https://github.com/CodeURJC-FW-2026-27/webapp22/blob/main/public/styles/style.css)
 
