@@ -308,6 +308,8 @@ npm run watch
 
 ### Vídeo demostrativo
 
+[Vídeo demostrativo en YouTube](https://youtu.be/eDaRXTmSat8)
+
 ### Participación de miembros
 
 #### David Esteban Bernardo
