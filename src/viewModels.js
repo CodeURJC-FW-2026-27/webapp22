@@ -58,6 +58,7 @@ function reviewForm(albumId, review = {}) {
         review: review,
         albumId: albumId,
         ratings: ratings,
+        rules: reviewRules,
         dateRules: dateRules,
         isEditing: editing,
         action: action,

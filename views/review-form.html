@@ -7,14 +7,14 @@
         <label class="form-label" for="review-title-{{review._id}}">Título</label>
         <input class="form-control field title-field" id="review-title-{{review._id}}"
             name="review_title" value="{{review.review_title}}" placeholder="Título de la reseña"
-            required type="text">
+            minlength="{{rules.reviewTitleMin}}" maxlength="{{rules.reviewTitleMax}}" required type="text">
         <div id="review-title-{{review._id}}-error" class="invalid-feedback" aria-live="polite"></div>
     </div>
     <div class="mb-3">
         <label class="form-label" for="nickname-{{review._id}}">Nombre</label>
         <input class="form-control field" id="nickname-{{review._id}}"
             name="nickname" value="{{review.nickname}}" placeholder="Tu alias" required
-            type="text">
+            minlength="{{rules.nicknameMin}}" maxlength="{{rules.nicknameMax}}" type="text">
         <div id="nickname-{{review._id}}-error" class="invalid-feedback" aria-live="polite"></div>
     </div>
     <div class="mb-3">
@@ -28,6 +28,7 @@
         <label class="form-label" for="opinion-{{review._id}}">Opinión</label>
         <textarea class="form-control field" id="opinion-{{review._id}}"
             name="opinion" placeholder="Escribe una reseña"
+            minlength="{{rules.opinionMin}}" maxlength="{{rules.opinionMax}}"
             required rows="4">{{review.opinion}}</textarea>
         <div id="opinion-{{review._id}}-error" class="invalid-feedback" aria-live="polite"></div>
     </div>

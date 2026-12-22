@@ -9,6 +9,12 @@ export const albumRules = {
 };
 
 export const reviewRules = {
+    reviewTitleMin: 3,
+    reviewTitleMax: 100,
+    nicknameMin: 2,
+    nicknameMax: 40,
+    opinionMin: 20,
+    opinionMax: 2000,
     ratingMin: 1,
     ratingMax: 5
 };
@@ -65,6 +71,24 @@ export function fieldError(name, value) {
         case 'album_title':
             if (!new RegExp('^' + albumRules.titlePattern + '$').test(text)) {
                 return 'El título debe comenzar por una letra mayúscula.';
+            }
+            break;
+        case 'review_title':
+            if (text.length < reviewRules.reviewTitleMin || text.length > reviewRules.reviewTitleMax) {
+                return 'El título de la reseña debe tener entre ' + reviewRules.reviewTitleMin
+                    + ' y ' + reviewRules.reviewTitleMax + ' caracteres.';
+            }
+            break;
+        case 'nickname':
+            if (text.length < reviewRules.nicknameMin || text.length > reviewRules.nicknameMax) {
+                return 'El nombre debe tener entre ' + reviewRules.nicknameMin
+                    + ' y ' + reviewRules.nicknameMax + ' caracteres.';
+            }
+            break;
+        case 'opinion':
+            if (text.length < reviewRules.opinionMin || text.length > reviewRules.opinionMax) {
+                return 'La opinión debe tener entre ' + reviewRules.opinionMin
+                    + ' y ' + reviewRules.opinionMax + ' caracteres.';
             }
             break;
         case 'record_price':
