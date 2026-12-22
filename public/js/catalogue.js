@@ -7,6 +7,7 @@ const loadingSpinner = document.getElementById('loading');
 const totalAlbums = Number(document.getElementById('total').value);
 const searchForm = document.getElementById('search-form');
 const filters = new URLSearchParams(new FormData(searchForm));
+const minimumSpinnerDuration = 1000;
 
 let nextPage = 2;
 let loadingAlbums = false;
@@ -31,6 +32,7 @@ async function loadMoreAlbums() {
     }
 
     loadingAlbums = true;
+    const spinnerShownAt = Date.now();
     // [P3-18] Show the spinner while the next page is loading.
     loadingSpinner.hidden = false;
     try {
@@ -46,6 +48,10 @@ async function loadMoreAlbums() {
         retryButton.hidden = false;
         showDialog('Error al cargar los álbumes', error.message);
     } finally {
+        const remainingSpinnerTime = minimumSpinnerDuration - (Date.now() - spinnerShownAt);
+        if (remainingSpinnerTime > 0) {
+            await new Promise(resolve => setTimeout(resolve, remainingSpinnerTime));
+        }
         loadingSpinner.hidden = true;
         loadingAlbums = false;
     }
